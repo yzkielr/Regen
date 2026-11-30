@@ -45,9 +45,15 @@ Required runtime environment keys:
 
 Legacy optional setting:
   REGEN_RETATRUTIDE_COA_CODE
-This is required only for the old long-code COA URL. Named COA URLs
-use the existing source registry. Do not generate a new code to replace
-an existing printed code.
+This is required for /verify/reta10, the old long-code COA URL and its
+seven document endpoints. Restore the existing printed code in
+production.env when migrating; do not generate a replacement code.
+Named COA URLs use the existing source registry and do not need this key.
+
+Both COA viewers bundle their PDF.js worker from the same installed
+pdfjs-dist package. Keep this pairing when updating dependencies; do
+not point them at the shared /pdf.worker.min.mjs or the Admin worker.
+Run node scripts/prepare-coa-pdf.mjs before building when PDF.js changes.
 
 Website is bound to 127.0.0.1:3090 only. Existing Caddy container
 wearology-cs-proxy-1 supplies TLS and the public reverse proxy.

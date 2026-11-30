@@ -66,13 +66,24 @@ export function LabDocumentViewer({ id, title }: { id: string; title: string }) 
         target.replaceChildren()
         const pdfjs = await import('pdfjs-dist')
         if (cancelled) return
-        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
+        // Bundle the worker from the same package as the viewer. The shared
+        // root worker may belong to a different PDF.js version (e.g. Admin).
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+          'pdfjs-dist/build/pdf.worker.min.mjs',
+          import.meta.url,
+        ).toString()
+        const assets = `/coa-pdf-assets/${pdfjs.version}/`
 
         loadingTask = pdfjs.getDocument({
           url: `/api/lab-document/${id}`,
           // v6 removed isEvalSupported. Render only to canvas below; never
           // create an annotation, form, or scripting layer from the document.
           enableXfa: false,
+          cMapUrl: `${assets}cmaps/`,
+          cMapPacked: true,
+          standardFontDataUrl: `${assets}standard_fonts/`,
+          wasmUrl: `${assets}wasm/`,
+          iccUrl: `${assets}iccs/`,
         })
         const loaded = await loadingTask.promise
 
