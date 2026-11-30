@@ -36,7 +36,26 @@ export default async function AboutRegenPage({ params }: Props) {
   const sections = [
     { title: copy.catalogTitle, text: copy.catalogText },
     { title: copy.informationTitle, text: copy.informationText },
-    { title: copy.supportTitle, text: copy.supportText.replace('{region}', region.nativeName).replace('{currency}', region.currency) },
+    {
+      title: copy.supportTitle,
+      text: (
+        <>
+          {copy.supportText.replace('{region}', region.nativeName).replace('{currency}', region.currency)}
+          {region.id === 'id' && (
+            <>
+              {' '}Kunjungi situs resmi{' '}
+              <Link
+                href={regionPath(region.id)}
+                className="font-medium text-primary underline underline-offset-4 hover:decoration-primary/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              >
+                {SITE_NAME}
+              </Link>{' '}
+              untuk Indonesia.
+            </>
+          )}
+        </>
+      ),
+    },
   ]
   return (
     <div className="flex min-h-dvh flex-col bg-background">
