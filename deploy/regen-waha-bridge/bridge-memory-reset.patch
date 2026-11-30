@@ -1,0 +1,62 @@
+--- bridge.py
++++ bridge.py
+@@ -20,6 +20,7 @@
+ from pathlib import Path
+ from media_reader import prepared_media, MediaError
+ from outgoing_media import MediaTransfers
++from chat_memory_reset import ChatMemoryReset
+ 
+ 
+ class ApiError(Exception):
+@@ -187,6 +188,7 @@
+         CREATE TABLE IF NOT EXISTS replies(token TEXT PRIMARY KEY,text TEXT,at REAL,
+             attempts INTEGER DEFAULT 0,next_at REAL DEFAULT 0,status TEXT DEFAULT 'pending',error TEXT DEFAULT '');''')
+         self.db.commit()
++        self.memory_reset = ChatMemoryReset(self, request)
+         self.preview_worker = AdminPreviewWorker(self, request)
+         self.enabled = False
+         self.connected = False
+@@ -588,6 +590,9 @@
+     def dispatch(self, number, context, original=None):
+         if not context or not context.get('autoReplyAllowed') or not context.get('question'):
+             return
++        memory_key = self.memory_reset.bind(number, context)
++        if memory_key is None:
++            return
+         q = context['question']
+         configuration = None
+         if self.c.get('knowledge_from_admin') is True:
+@@ -606,7 +611,7 @@
+         if forwarded:
+             return token
+         payload = dict(original or {})
+-        payload.update(event='message', session=self.c['session'], timestamp=int(time.time() * 1000), _regen={'token': token})
++        payload.update(event='message', session=self.c['session'], timestamp=int(time.time() * 1000), _regen={'token': token, 'memorySessionKey': memory_key})
+         if configuration:
+             payload['_regen'].update(systemMessage=configuration['systemMessage'], knowledgeRevision=configuration['revision'])
+         if q.get('media'):
+@@ -922,6 +927,8 @@
+         if not self.enabled:
+             self.connected = False
+             return
++        result = self.admin('poll')
++        self.memory_reset.observe(result.get('memoryResets', []))
+         ready = self.ready()
+         # Keep liveness fresh without changing the admin workspace version on
+         # every poll. Connection changes still reach the dashboard immediately.
+@@ -933,7 +940,6 @@
+             return
+         for (token,) in self.query("SELECT token FROM replies WHERE status='pending' AND next_at<=? ORDER BY at LIMIT 5", (time.time(),)):
+             self.process_reply(token)
+-        result = self.admin('poll')
+         for row in result.get('deletions', []):
+             try:
+                 self.revoke_message(row)
+@@ -952,6 +958,7 @@
+         self.last_poll = time.time()
+ 
+     def run(self):
++        threading.Thread(target=self.memory_reset.run, daemon=True).start()
+         threading.Thread(target=self.preview_worker.run, daemon=True).start()
+         threading.Thread(target=self.attachment_loop, daemon=True).start()
+         threading.Thread(target=self.media_loop, daemon=True).start()

@@ -1,0 +1,277 @@
+[
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Salin memori untuk Uji jawaban",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        1800
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "regen-admin-preview-memory",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ZBZDF6acYWhiYZQk",
+          "name": "Regen Buffer API"
+        }
+      },
+      "id": "7b69b143-c992-49ac-95a8-3c91cdd52ff7"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Baca memori untuk uji",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        1800
+      ],
+      "parameters": {
+        "mode": "load",
+        "simplifyOutput": false,
+        "options": {
+          "groupMessages": true
+        }
+      },
+      "id": "bb5281f1-b59b-43cb-ae95-bc2fbc3d4549"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Memori pelanggan sumber uji",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        2020
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ (() => { const b=$('Salin memori untuk Uji jawaban').first().json.body; if (!/^[1-9][0-9]{6,14}@c\\.us(?:::deleted:[1-9][0-9]{0,15})?$/.test(b.sourceKey||'') || !/^preview-[a-f0-9-]{36}$/.test(b.targetKey||'')) throw new Error('Invalid preview memory keys'); return b.sourceKey; })() }}",
+        "contextWindowLength": 10
+      },
+      "id": "d201dba2-8540-4beb-aa7e-b6eb07f243dc"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Isi salinan memori uji",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        1800
+      ],
+      "parameters": {
+        "mode": "insert",
+        "insertMode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "={{ $json.type }}",
+              "message": "={{ $json.message }}",
+              "hideFromUI": "={{ $json.hideFromUI }}"
+            }
+          ]
+        }
+      },
+      "id": "2b8520ca-eb11-4498-ad12-a2bd09995bec"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Memori terpisah untuk uji",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        2020
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ (() => { const k=$('Salin memori untuk Uji jawaban').first().json.body.targetKey; if (!/^preview-[a-f0-9-]{36}$/.test(k||'')) throw new Error('Preview key required'); return k; })() }}",
+        "contextWindowLength": 10
+      },
+      "id": "f6622513-d85f-4bf2-a151-f8ba6cb85f3d"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Hasil salinan memori uji",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        1800
+      ],
+      "parameters": {
+        "jsCode": "return [{json:{success:true,messagesCount:$('Baca memori untuk uji').first().json.messagesCount}}];"
+      },
+      "id": "75454783-bda6-495d-8de0-6fe6738cfef1"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Kosongkan sesi uji saja",
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        1800
+      ],
+      "parameters": {
+        "mode": "delete",
+        "deleteMode": "all"
+      },
+      "id": "6352f7b9-4f1f-41b5-97d1-331d86fce18e"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Siapkan salinan pesan uji",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        680,
+        1800
+      ],
+      "parameters": {
+        "jsCode": "const v=$('Baca memori untuk uji').first().json.messages; if (!Array.isArray(v)||v.length>2000||JSON.stringify(v).length>1000000) throw new Error('Preview memory too large'); if(!v.length)return [{json:{skip:true}}]; return v.map(m=>{const type={HumanMessage:'user',AIMessage:'ai',SystemMessage:'system'}[m.id?.at(-1)]; if(!type||m.kwargs?.content===undefined) throw new Error('Unsupported preview memory'); return {json:{type,message:m.kwargs.content,hideFromUI:!!m.kwargs.additional_kwargs?.hideFromUI}};});"
+      },
+      "id": "f74a2cb6-268d-47ed-84c8-8b84a8880bb3"
+    }
+  },
+  {
+    "type": "addNode",
+    "node": {
+      "name": "Ada pesan untuk disalin",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        1800
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2da4989-6d87-4607-b69d-dff50a477860",
+              "leftValue": "={{ $json.skip !== true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b6576d61-f337-441d-a402-1b4a8c581b31"
+    }
+  },
+  {
+    "type": "addConnection",
+    "source": "Salin memori untuk Uji jawaban",
+    "target": "Baca memori untuk uji",
+    "connectionType": "main",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Baca memori untuk uji",
+    "target": "Kosongkan sesi uji saja",
+    "connectionType": "main",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Kosongkan sesi uji saja",
+    "target": "Siapkan salinan pesan uji",
+    "connectionType": "main",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Siapkan salinan pesan uji",
+    "target": "Ada pesan untuk disalin",
+    "connectionType": "main",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Ada pesan untuk disalin",
+    "target": "Isi salinan memori uji",
+    "connectionType": "main",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Memori terpisah untuk uji",
+    "target": "Kosongkan sesi uji saja",
+    "connectionType": "ai_memory",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Isi salinan memori uji",
+    "target": "Hasil salinan memori uji",
+    "connectionType": "main",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Memori pelanggan sumber uji",
+    "target": "Baca memori untuk uji",
+    "connectionType": "ai_memory",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Memori terpisah untuk uji",
+    "target": "Isi salinan memori uji",
+    "connectionType": "ai_memory",
+    "sourceIndex": 0,
+    "targetIndex": 0
+  },
+  {
+    "type": "addConnection",
+    "source": "Ada pesan untuk disalin",
+    "target": "Hasil salinan memori uji",
+    "connectionType": "main",
+    "sourceIndex": 1,
+    "targetIndex": 0
+  }
+]

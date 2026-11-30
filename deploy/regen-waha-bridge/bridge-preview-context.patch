@@ -1,0 +1,19 @@
+--- bridge.py
++++ bridge.py
+@@ -138,6 +138,16 @@
+             event = {'event': 'message', 'timestamp': int(time.time()), 'payload': {'id':pid,'from':number+'@c.us','fromMe':False,'body':claimed['question'],'hasMedia':False,'type':'chat','timestamp':int(time.time())}}
+             prepared = b.prepare_experiment(event)
+             token = prepared['_regen']['token']
++            # Always run on the unique preview session, never the live customer key.
++            prepared['_regen']['memorySessionKey'] = pid
++            source_key = (claimed.get('context') or {}).get('memorySessionKey')
++            if source_key:
++                if not re.fullmatch(r'[1-9][0-9]{6,14}@c\.us(?:::deleted:[1-9][0-9]{0,15})?', source_key):
++                    raise ValueError('Invalid preview source key')
++                url = b.c['n8n_memory_reset_url'].replace('/regen-admin-chat-memory-reset', '/regen-admin-preview-memory')
++                copied = self.dispatch(url, {'sourceKey':source_key,'targetKey':pid}, {b.c['n8n_memory_reset_header']:b.c['n8n_memory_reset_token']})
++                if not copied or copied.get('success') is not True:
++                    raise ValueError('Preview memory was not copied')
+             # Persist before dispatch: an ambiguous timeout must not run twice.
+             b.query("UPDATE admin_previews SET status='running',token=?,phone=? WHERE id=?", (token, '+'+number, pid))
+             try:
