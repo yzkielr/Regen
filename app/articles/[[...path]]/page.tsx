@@ -21,6 +21,7 @@ import {
 import { publishedArticles, publishedCatalogReadings, redirectedSlug, relatedPublications } from '@/lib/article-store'
 import { buildConsultationWhatsAppUrl } from '@/lib/support-copy'
 import { SITE_NAME, SITE_SHORT_NAME, SITE_URL } from '@/lib/site-seo'
+import { editorPerson, isRegenEditor } from '@/lib/editorial-profile'
 import '../article.css'
 
 export const dynamic = 'force-dynamic'
@@ -81,7 +82,8 @@ export default async function ArticlesPage(props: Props) {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
-    author: { '@type': 'Person', name: article.author },
+    author: isRegenEditor(article.author) ? editorPerson : { '@type': 'Person', name: article.author },
+    publisher: { '@type': 'Organization', '@id': SITE_URL + '/#organization', name: SITE_NAME, url: SITE_URL + '/' },
     datePublished: article.datePublished,
     dateModified: article.dateModified,
     inLanguage: lang,
@@ -139,6 +141,7 @@ export default async function ArticlesPage(props: Props) {
               catalogLink={product && {
                 href: regionPath('id', `/product/${product.productSlug}`),
                 label: product.productLabel,
+                introduction: product.introduction,
               }}
             />
             <script

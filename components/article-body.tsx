@@ -1,6 +1,7 @@
 import { articlePath, coverImage, safeUrl, wordCount, type ArticleCard, type Article } from '@/lib/articles'
 import { regionPath } from '@/lib/regions'
 import { SITE_NAME, SITE_URL } from '@/lib/site-seo'
+import { EDITOR_NAME, EDITOR_PATH, isRegenEditor } from '@/lib/editorial-profile'
 import { buildConsultationWhatsAppUrl } from '@/lib/support-copy'
 import { ArrowUpRight, MessageCircle } from 'lucide-react'
 import { ArticleCover, type CoverDevice } from './article-cover'
@@ -60,7 +61,7 @@ export function ArticleBody({
   device?: CoverDevice
   datePublished?: string
   related?: ArticleCard[]
-  catalogLink?: { href: string; label: string }
+  catalogLink?: { href: string; label: string; introduction?: string }
 }) {
   const c = labels[article.language]
   const tags = Array.from(
@@ -97,7 +98,11 @@ export function ArticleBody({
         </div>
         <div className="article-byline">
           <ArticleAvatar name={article.author} url={article.authorAvatar} />
-          <strong>{article.author}</strong>
+          <strong>
+            {isRegenEditor(article.author)
+              ? <a href={EDITOR_PATH} rel="author" className="underline underline-offset-4" {...externalPreview}>{EDITOR_NAME}</a>
+              : article.author}
+          </strong>
           {datePublished ? (
             <time dateTime={datePublished}>
               {new Intl.DateTimeFormat(article.language, { dateStyle: 'long', timeZone: 'UTC' }).format(
@@ -194,7 +199,8 @@ export function ArticleBody({
           })}
           {catalogLink && (
             <nav aria-label="Katalog riset terkait" className="mt-6 border-t border-border pt-4">
-              Lihat <a href={catalogLink.href}>{catalogLink.label} dalam katalog riset</a>.
+              {catalogLink.introduction ?? 'Lihat '}
+              <a href={catalogLink.href}>{catalogLink.introduction ? catalogLink.label : catalogLink.label + ' dalam katalog riset'}</a>.
             </nav>
           )}
           {tags.length > 0 && (

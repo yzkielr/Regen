@@ -6,12 +6,14 @@ import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { SocialIcon } from '@/components/social-icon'
 import { BRAND_PROFILE } from '@/lib/brand-profile'
+import { EDITOR_NAME, EDITOR_PATH } from '@/lib/editorial-profile'
 import { getRegion, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
 import { CONTACT_EMAIL } from '@/lib/support-copy'
 import { regionalIdentity, SITE_NAME, SITE_SOCIAL_PROFILES, SITE_URL, TOKOPEDIA_STORE_URL } from '@/lib/site-seo'
 
 type Props = { params: Promise<{ region: string }> }
+const textLink = 'font-medium text-primary underline underline-offset-4 hover:decoration-primary/60'
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const region = getRegion((await params).region)
@@ -34,7 +36,18 @@ export default async function AboutRegenPage({ params }: Props) {
   if (!region) notFound()
   const copy = BRAND_PROFILE[region.language]
   const sections = [
-    { title: copy.catalogTitle, text: copy.catalogText },
+    { title: copy.catalogTitle, text: (
+      <>
+        {region.id === 'id' && (
+          <>Dalam katalog Regen untuk Indonesia, retatrutide tercantum sebagai{' '}
+            <Link className={textLink} href="/id/product/retatrutide">Regen Reta</Link>
+            {' '}dan tesamorelin sebagai{' '}
+            <Link className={textLink} href="/id/product/tesamorelin">Regen Tesa</Link>.{' '}
+          </>
+        )}
+        {copy.catalogText}
+      </>
+    ) },
     { title: copy.informationTitle, text: copy.informationText },
     {
       title: copy.supportTitle,
@@ -78,6 +91,14 @@ export default async function AboutRegenPage({ params }: Props) {
                 <p className="mt-3 text-pretty text-sm leading-7 text-muted-foreground sm:text-base">{section.text}</p>
               </section>
             ))}
+            {region.id === 'id' && (
+              <section className="border-t border-border pt-6">
+                <h2 className="font-display text-xl font-semibold tracking-tight text-primary">Redaksi</h2>
+                <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+                  <Link className={textLink} href={EDITOR_PATH}>{EDITOR_NAME}</Link> menulis tentang penelitian peptida untuk Regen Longevity Lab. Profil redaksinya memuat artikel yang telah ia terbitkan.
+                </p>
+              </section>
+            )}
             <p className="rounded-2xl bg-secondary p-5 text-sm leading-relaxed text-muted-foreground">{copy.researchOnly}</p>
           </div>
           <aside className="min-w-0 rounded-3xl border border-border bg-secondary/50 p-6 sm:p-8" aria-labelledby="official-regen-contact">

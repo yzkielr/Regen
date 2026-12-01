@@ -53,7 +53,7 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
     "heading": "Sample reviews — Australia",
     "rating": "",
     "isSample": true,
-    "sampleNotice": "", // tempat naruh text dibawah Heading Reviews
+    "sampleNotice": "These fictional examples illustrate experiences with the Regen catalog.",
     "items": [
       {
         "body": "Regen gave me enough detail to make a decision without turning it into a whole project. I wanted to understand the package options and got a sensible explanation. The conversation felt relaxed, which I appreciated as a first-time customer.",
@@ -115,7 +115,7 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
     "heading": "Sample reviews — European Union",
     "rating": "",
     "isSample": true,
-    "sampleNotice": "",// tempat naruh text dibawah Heading Reviews
+    "sampleNotice": "These fictional examples illustrate experiences with the Regen catalog.",
     "items": [
       {
         "body": "The packaging is practical and carefully arranged. I could check each item as I opened the set, and the printed information was easy to locate. Those small decisions make the experience feel considered.",
@@ -177,7 +177,7 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
     "heading": "Sample reviews — United States",
     "rating": "",
     "isSample": true,
-    "sampleNotice": "", // tempat naruh text dibawah Heading Reviews
+    "sampleNotice": "These fictional examples illustrate experiences with the Regen catalog.",
     "items": [
       {
         "body": "I care about getting the basics right: clear information, a clear price and someone who follows through. Regen handled all three well in my experience. I felt informed at each step of the order.",
@@ -239,7 +239,7 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
     "heading": "Sample reviews — United Kingdom",
     "rating": "",
     "isSample": true,
-    "sampleNotice": "", // tempat naruh text dibawah Heading Reviews
+    "sampleNotice": "These fictional examples illustrate experiences with the Regen catalog.",
     "items": [
       {
         "body": "I wanted to check the contents and costs before ordering, and both were explained clearly. The conversation was straightforward and I had the details in writing afterwards. Exactly the sort of service I find reassuring.",
@@ -301,7 +301,7 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
     "heading": "Sample reviews — Singapore",
     "rating": "",
     "isSample": true,
-    "sampleNotice": "", // tempat naruh text dibawah Heading Reviews
+    "sampleNotice": "These fictional examples illustrate experiences with the Regen catalog.",
     "items": [
       {
         "body": "The package comparison was useful, but the conversation with Regen made the decision much clearer. They explained what was included and what I would need to check separately. I appreciated getting a straightforward answer without a sales pitch.",
@@ -363,7 +363,7 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
     "heading": "Sample reviews — Malaysia",
     "rating": "",
     "isSample": true,
-    "sampleNotice": "", // tempat naruh text dibawah Heading Reviews
+    "sampleNotice": "Kisah rekaan ini menggambarkan contoh pengalaman menggunakan katalog Regen.",
     "items": [
       {
         "body": "I keep a spreadsheet for just about everything, so I appreciated having the package details explained clearly before payment. The information was easy to compare and the team didn't make me feel fussy for checking. A good experience overall.",
@@ -563,7 +563,7 @@ export const homeCopy: Record<Language, HomeCopy> = {
       heading: 'Cerita tentang Regen',
       rating: '',
       isSample: true,
-      sampleNotice: '',
+      sampleNotice: 'Nama dan cerita berikut adalah contoh rekaan untuk menggambarkan pengalaman menggunakan katalog Regen.',
       items: [
         { body: 'konsultasinya bikin yakin. Saya datang dengan banyaknya pertanyaan dan selalu ditanggepin, lalu jadi paham pesan apa, jadi ga nebak" lagi.', initial: 'R', name: 'Rajsfano', detail: '29 tahun · Manajer operasional klinik' },
         { body: 'Kotaknya sampai masih dingin, ice pack masih beku, dan semua segelnya utuh. nggak nyangka packaging-nya seteliti ini.', initial: 'M', name: 'Michael', detail: '32 tahun · Atlet Karate' },

@@ -54,6 +54,12 @@ const catalogReadings = [
     originalSlug: 'semaglutide-vs-retatrutide-apa-perbedaannya-untuk-weight-loss',
   },
   {
+    productSlug: 'retatrutide',
+    productLabel: 'Regen Reta',
+    originalSlug: 'apa-bedanya-ozempic-wegovy-mounjaro-dan-retatrutide',
+    introduction: 'Dalam katalog peptida riset Regen Longevity Lab untuk Indonesia, retatrutide tercantum dengan nama ',
+  },
+  {
     productSlug: 'tesamorelin',
     productLabel: 'Tesamorelin (Regen Tesa)',
     originalSlug: 'lemak-perut-vs-lemak-bawah-kulit-apa-bedanya-dan-bagaimana-peran-tesamorelin',
@@ -77,7 +83,7 @@ export async function publishedCatalogReadings(productSlug?: string) {
     )
     return pairs.flatMap((pair) => {
       const article = rows.find((row) => row.original === pair.originalSlug)
-      return article ? [{ productSlug: pair.productSlug, productLabel: pair.productLabel, article }] : []
+      return article ? [{ productSlug: pair.productSlug, productLabel: pair.productLabel, introduction: pair.introduction, article }] : []
     })
   } catch (error) {
     // The catalog can still be served while the article database is unavailable.
@@ -97,6 +103,22 @@ export async function relatedPublications(article: Publication): Promise<Article
     [article.language, article.id, article.category],
   )
   return rows.map((row) => row.card)
+}
+
+export async function publishedByAuthor(language: string, name: string) {
+  if (!connectionString()) return []
+  try {
+    const { rows } = await db().query<{ slug: string; title: string }>(
+      `SELECT publication->>'slug' AS slug, publication->>'title' AS title FROM regen_articles
+       WHERE language=$1 AND publication IS NOT NULL AND lower(trim(publication->>'author'))=lower($2)
+       ORDER BY publication->>'datePublished' DESC, id`,
+      [language, name],
+    )
+    return rows
+  } catch (error) {
+    if ((error as { code?: string }).code === '42P01') return []
+    throw error
+  }
 }
 export async function workspace() {
   await initialize()

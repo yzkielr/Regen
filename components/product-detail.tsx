@@ -31,9 +31,9 @@ type ProductSelection = {
   activeImage: number
 }
 
-export function ProductDetail({ product, reading }: {
+export function ProductDetail({ product, readings = [] }: {
   product: Product
-  reading?: { href: string; title: string }
+  readings?: { href: string; title: string }[]
 }) {
   const { region, language, href } = useRegion()
   const copy = catalogCopy[language]
@@ -215,12 +215,18 @@ export function ProductDetail({ product, reading }: {
             <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
               {localized.description}
             </p>
-            {reading && (
+            {readings.length > 0 && (
               <div className="mt-4 text-sm leading-relaxed">
                 <h2 className="font-semibold text-foreground">Bacaan lanjutan</h2>
-                <Link href={reading.href} className="text-primary underline underline-offset-4 hover:text-accent">
-                  {reading.title}
-                </Link>
+                <ul className="mt-1 space-y-1">
+                  {readings.map((reading) => (
+                    <li key={reading.href}>
+                      <Link href={reading.href} className="text-primary underline underline-offset-4 hover:text-accent">
+                        {reading.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 

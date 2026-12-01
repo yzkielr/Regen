@@ -3,6 +3,7 @@ import { products } from '@/lib/products'
 import { REGIONS, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
 import { SITE_URL } from '@/lib/site-seo'
+import { EDITOR_PATH } from '@/lib/editorial-profile'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (path: string) => new URL(path, SITE_URL).href
@@ -14,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // and the draft privacy policy must stay out of search discovery.
   return [
     { url: absolute('/'), alternates: { languages: languages() } },
+    { url: absolute(EDITOR_PATH), alternates: { languages: { 'id-ID': absolute(EDITOR_PATH) } } },
     ...REGIONS.flatMap((region) => [
       { url: absolute(regionPath(region.id)), alternates: { languages: languages() } },
       { url: absolute(regionPath(region.id, '/about')), alternates: { languages: languages('/about') } },

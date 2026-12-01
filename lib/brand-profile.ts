@@ -27,7 +27,7 @@ export const BRAND_PROFILE: Record<Language, BrandProfile> = {
     eyebrow: 'Kenali Regen',
     title: 'Tentang Regen Longevity Lab',
     description: 'Temukan kontak resmi Regen Longevity Lab di Indonesia, akun TikTok Regen Tides (@regentides), dan toko Regen Longevity di Tokopedia.',
-    introduction: 'Regen Longevity Lab, juga dikenal sebagai Regen Longevity atau Regen, menyediakan katalog peptida riset dan informasi produk melalui regenlongevitylab.com. Halaman ini memperkenalkan brand Regen dan saluran resmi untuk menghubungi tim kami.',
+    introduction: 'Regen adalah nama singkat Regen Longevity Lab. Di situs resmi ini, pembaca dapat menelusuri katalog peptida riset, memeriksa informasi produk, dan menghubungi tim Regen.',
     catalogTitle: 'Katalog dan pilihan paket',
     catalogText: 'Katalog Regen memuat informasi produk, kekuatan atau varian, serta harga paket yang tersedia. Pilihan Basic Package, Cartridge Package, dan Pen Package dapat berbeda untuk setiap produk.',
     informationTitle: 'Informasi sebelum memesan',

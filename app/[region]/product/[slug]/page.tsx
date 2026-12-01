@@ -38,14 +38,14 @@ export default async function RegionalProductPage({ params }: Props) {
   const { region, slug } = await params
   const product = getProduct(slug)
   if (!getRegion(region) || !product) notFound()
-  const [reading] = region === 'id' ? await publishedCatalogReadings(slug) : []
+  const readings = region === 'id' ? await publishedCatalogReadings(slug) : []
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader forceSolid />
       <main className="flex-1">
         <ProductDetail
           product={product}
-          reading={reading && { href: articlePath('id', reading.article.slug), title: reading.article.title }}
+          readings={readings.map(({ article }) => ({ href: articlePath('id', article.slug), title: article.title }))}
         />
         <Formats />
         <LabTesting />
