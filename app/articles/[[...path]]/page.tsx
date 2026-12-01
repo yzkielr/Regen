@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { SiteHeader } from '@/components/site-header'
 import { RegionProvider } from '@/components/region-provider'
-import { DEFAULT_REGION, REGION_COOKIE, getRegion } from '@/lib/regions'
+import { DEFAULT_REGION, REGION_COOKIE, getRegion, regionPath } from '@/lib/regions'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { ArticleMotion } from '@/components/article-motion'
@@ -18,9 +18,9 @@ import {
   languageNames,
   type ArticleLanguage,
 } from '@/lib/articles'
-import { publishedArticles, redirectedSlug, relatedPublications } from '@/lib/article-store'
+import { publishedArticles, publishedCatalogReadings, redirectedSlug, relatedPublications } from '@/lib/article-store'
 import { buildConsultationWhatsAppUrl } from '@/lib/support-copy'
-import { SITE_NAME, SITE_URL } from '@/lib/site-seo'
+import { SITE_NAME, SITE_SHORT_NAME, SITE_URL } from '@/lib/site-seo'
 import '../article.css'
 
 export const dynamic = 'force-dynamic'
@@ -119,7 +119,11 @@ export default async function ArticlesPage(props: Props) {
     ms: 'Cari artikel atau topik',
     en: 'Search articles or topics',
   }[lang]
-  const related = article ? await relatedPublications(article) : []
+  const [related, catalogReadings] = await Promise.all([
+    article ? relatedPublications(article) : [],
+    article && lang === 'id' ? publishedCatalogReadings() : [],
+  ])
+  const product = catalogReadings.find((reading) => reading.article.id === article?.id)
   return (
     <div lang={lang} className="article-site">
       <RegionProvider initialRegion={region}>
@@ -128,7 +132,15 @@ export default async function ArticlesPage(props: Props) {
       <ArticleMotion key={article?.id ?? lang}>
         {article ? (
           <>
-            <ArticleBody article={article} related={related} datePublished={article.datePublished} />
+            <ArticleBody
+              article={article}
+              related={related}
+              datePublished={article.datePublished}
+              catalogLink={product && {
+                href: regionPath('id', `/product/${product.productSlug}`),
+                label: product.productLabel,
+              }}
+            />
             <script
               type="application/ld+json"
               dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
@@ -217,7 +229,7 @@ export default async function ArticlesPage(props: Props) {
       </ArticleMotion>
       <footer className="article-footer">
         <div>
-          <Link href="/" aria-label={SITE_NAME}>
+          <Link href="/" prefetch={false} aria-label={SITE_SHORT_NAME}>
             <Logo variant="light" />
           </Link>
           {translations.length > 1 && (

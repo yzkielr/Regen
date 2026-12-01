@@ -37,6 +37,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          {localized.catalogAlias && <strong className="font-medium text-foreground">{localized.catalogAlias} · </strong>}
           {localized.tagline}
         </p>
         <div className="mt-auto flex flex-wrap items-baseline gap-x-1.5 gap-y-1 pt-3">

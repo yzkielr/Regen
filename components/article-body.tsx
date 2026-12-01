@@ -1,9 +1,20 @@
 import { articlePath, coverImage, safeUrl, wordCount, type ArticleCard, type Article } from '@/lib/articles'
-
+import { regionPath } from '@/lib/regions'
+import { SITE_NAME, SITE_URL } from '@/lib/site-seo'
 import { buildConsultationWhatsAppUrl } from '@/lib/support-copy'
 import { ArrowUpRight, MessageCircle } from 'lucide-react'
 import { ArticleCover, type CoverDevice } from './article-cover'
 import { ArticleAvatar } from './article-avatar'
+
+const indonesianHome = regionPath('id')
+const siteDomain = new URL(SITE_URL).hostname.replace(/^www\./, '')
+
+function isIndonesianHomeAddress(value: string) {
+  const address = value.trim().replace(/\/$/, '')
+  if (address === indonesianHome) return true
+  const [host, ...path] = address.replace(/^https?:\/\//i, '').split('/')
+  return host.toLowerCase().replace(/^www\./, '') === siteDomain && `/${path.join('/')}` === indonesianHome
+}
 
 const labels = {
   id: {
@@ -43,11 +54,13 @@ export function ArticleBody({
   device,
   datePublished,
   related = [],
+  catalogLink,
 }: {
   article: Article
   device?: CoverDevice
   datePublished?: string
   related?: ArticleCard[]
+  catalogLink?: { href: string; label: string }
 }) {
   const c = labels[article.language]
   const tags = Array.from(
@@ -128,14 +141,23 @@ export function ArticleBody({
                     </figure>
                   )
                 )
-              case 'link':
-                return (
-                  safeUrl(block.url) && (
+              case 'paragraph':
+              case 'link': {
+                const isLink = block.type === 'link'
+                if (isLink && !safeUrl(block.url)) return null
+                const showBrandName =
+                  article.language === 'id' &&
+                  isIndonesianHomeAddress(block.text) &&
+                  (!isLink || isIndonesianHomeAddress(block.url))
+                if (showBrandName) {
+                  return (
                     <p key={index}>
-                      <a href={block.url}>{block.text}</a>
+                      <a href={indonesianHome}>{SITE_NAME}</a>
                     </p>
                   )
-                )
+                }
+                return <p key={index}>{isLink ? <a href={block.url}>{block.text}</a> : block.text}</p>
+              }
               case 'table': {
                 const [headers, ...rows] = block.text
                   .split('\n')
@@ -170,6 +192,11 @@ export function ArticleBody({
                 return <p key={index}>{block.text}</p>
             }
           })}
+          {catalogLink && (
+            <nav aria-label="Katalog riset terkait" className="mt-6 border-t border-border pt-4">
+              Lihat <a href={catalogLink.href}>{catalogLink.label} dalam katalog riset</a>.
+            </nav>
+          )}
           {tags.length > 0 && (
             <div className="article-tags">
               <span>{c.tags}</span>

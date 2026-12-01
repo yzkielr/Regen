@@ -31,7 +31,10 @@ type ProductSelection = {
   activeImage: number
 }
 
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({ product, reading }: {
+  product: Product
+  reading?: { href: string; title: string }
+}) {
   const { region, language, href } = useRegion()
   const copy = catalogCopy[language]
   const strengths = getProductStrengths(product)
@@ -212,6 +215,14 @@ export function ProductDetail({ product }: { product: Product }) {
             <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
               {localized.description}
             </p>
+            {reading && (
+              <div className="mt-4 text-sm leading-relaxed">
+                <h2 className="font-semibold text-foreground">Bacaan lanjutan</h2>
+                <Link href={reading.href} className="text-primary underline underline-offset-4 hover:text-accent">
+                  {reading.title}
+                </Link>
+              </div>
+            )}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-2" aria-live="polite">
               <span className="font-display text-2xl font-bold text-primary sm:text-3xl">

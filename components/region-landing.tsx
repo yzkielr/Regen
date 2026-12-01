@@ -19,7 +19,7 @@ export function RegionLanding({ suggestedRegionId = null }: { suggestedRegionId?
           <div className="relative mt-12 lg:my-auto lg:py-20">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/60">RESEARCH PEPTIDES</p>
             <h1 className="mt-5 max-w-md text-balance font-display text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">{SITE_NAME}</h1>
-            <p className="mt-6 max-w-sm text-pretty text-sm leading-relaxed text-white/75 sm:text-base">Regen Longevity Lab, also known as Regen Longevity, offers a research peptide catalog and product information across seven regions. Choose your region for local language, currency and support.</p>
+            <p className="mt-6 max-w-sm text-pretty text-sm leading-relaxed text-white/75 sm:text-base">Explore the Regen catalog of research peptides. Choose your region for product information, prices in your currency and support in your language.</p>
             <Link href={regionPath(DEFAULT_REGION, '/about')} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white underline decoration-white/40 underline-offset-4 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">About Regen Longevity Lab <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
           </div>
           <p className="relative mt-10 flex items-center gap-2 text-xs text-white/60"><Globe2 className="size-4" aria-hidden="true" /> 7 regions. One research standard.</p>

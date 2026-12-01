@@ -3,12 +3,16 @@ import { CONTACT_EMAIL } from './support-copy'
 
 export const SITE_URL = 'https://www.regenlongevitylab.com'
 export const SITE_NAME = 'Regen Longevity Lab'
+export const SITE_SHORT_NAME = 'Regen'
+export const TOKOPEDIA_STORE_URL = 'https://www.tokopedia.com/regen-longevity'
+const brandAliases = [SITE_SHORT_NAME, 'Regen Longevity']
 export const SITE_TITLE = `${SITE_NAME} | Research Peptides`
-export const SITE_DESCRIPTION = 'The official research peptide catalog of Regen Longevity Lab, also known as Regen Longevity. Explore product information, regional pricing and support.'
+export const SITE_DESCRIPTION = `Explore the official ${SITE_SHORT_NAME} research peptide catalog from ${SITE_NAME}. Find product information, regional pricing and support.`
 
 // Official profiles supplied by the site owner.
 export const SITE_SOCIAL_PROFILES = [
   { name: 'Instagram', url: 'https://www.instagram.com/regenlongevity.id/' },
+  { name: 'Threads', url: 'https://www.threads.com/@regenlongevity.id' },
   { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61595860736680' },
   { name: 'TikTok', url: 'https://www.tiktok.com/@regentides' },
 ] as const
@@ -22,7 +26,7 @@ export const SITE_IDENTITY = {
       '@id': `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
       name: SITE_NAME,
-      alternateName: ['Regen Longevity', 'Regen'],
+      alternateName: brandAliases,
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
     {
@@ -30,14 +34,21 @@ export const SITE_IDENTITY = {
       '@id': `${SITE_URL}/#organization`,
       url: `${SITE_URL}/`,
       name: SITE_NAME,
-      alternateName: ['Regen Longevity', 'Regen'],
+      alternateName: brandAliases,
       description: 'Regen Longevity Lab provides a regional research peptide catalog, product information and customer support.',
       email: CONTACT_EMAIL,
       logo: `${SITE_URL}/brand/regen-logo-green.png`,
-      sameAs: SITE_SOCIAL_PROFILES.map((profile) => profile.url),
+      sameAs: [...SITE_SOCIAL_PROFILES.map((profile) => profile.url), TOKOPEDIA_STORE_URL],
     },
   ],
 }
+
+export function regionalHomeTitle(region: Region) {
+  if (region.id === 'id') return `${SITE_NAME} | Katalog Peptide Riset Indonesia`
+  if (region.id === 'eu') return `${SITE_NAME} | Research Peptides for the European Union`
+  return `${SITE_NAME} | ${region.name}`
+}
+
 // All regional pages describe the same organization, using one stable identity.
 export function regionalIdentity(region: Region, path: '' | '/about' = '', title?: string) {
   const url = `${SITE_URL}${regionPath(region.id, path)}`
@@ -49,7 +60,7 @@ export function regionalIdentity(region: Region, path: '' | '/about' = '', title
         '@type': path === '/about' ? 'AboutPage' : 'WebPage',
         '@id': `${url}#webpage`,
         url,
-        name: title ?? `${SITE_NAME} | ${region.name}`,
+        name: title ?? regionalHomeTitle(region),
         inLanguage: region.locale,
         isPartOf: { '@id': `${SITE_URL}/#website` },
         about: { '@id': `${SITE_URL}/#organization` },

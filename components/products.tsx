@@ -26,6 +26,14 @@ export function Products() {
             </h2>
             <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
               {copy.intro}
+              {language === 'id' && (
+                <>
+                  {' '}Untuk harga dalam euro, buka{' '}
+                  <a href="/eu#katalog" className="font-medium text-primary underline underline-offset-4">
+                    katalog peptida Regen untuk Uni Eropa
+                  </a>.
+                </>
+              )}
             </p>
           </Reveal>
 

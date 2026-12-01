@@ -2,9 +2,20 @@ import type { Product, VariantId } from './products'
 import { getDefaultProductStrength, getProductStrengths } from './products'
 import type { Language } from './regions'
 
-type LocalizedProductCopy = Pick<Product, 'category' | 'tagline' | 'description'>
+type LocalizedProduct = Product & { catalogAlias?: string }
+type LocalizedProductCopy = Pick<LocalizedProduct, 'category' | 'tagline' | 'description' | 'catalogAlias'>
+type ProductTranslation = LocalizedProductCopy | ((name: string) => LocalizedProductCopy)
 
-const translations: Record<'ms' | 'id', Record<string, LocalizedProductCopy>> = {
+function indonesianCatalogCopy(name: string, catalogAlias: string): LocalizedProductCopy {
+  return {
+    category: 'RISET LABORATORIUM',
+    catalogAlias,
+    tagline: `${name} — lihat pilihan paket dan harga di region Anda.`,
+    description: `${name} (${catalogAlias}) dalam katalog riset Regen. Lihat pilihan paket dan harga dalam rupiah. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.`,
+  }
+}
+
+const translations: Record<'ms' | 'id', Record<string, ProductTranslation>> = {
   ms: {
     "semax": {
       category: "KAJIAN MAKMAL",
@@ -108,21 +119,9 @@ const translations: Record<'ms' | 'id', Record<string, LocalizedProductCopy>> = 
       tagline: "Glutathione 1500mg — lihat pilihan paket dan harga di region Anda.",
       description: "Glutathione 1500mg dalam katalog riset Regen. Pilih paket untuk melihat harga di region Anda. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.",
     },
-    "tirzepatide": {
-      category: "RISET LABORATORIUM",
-      tagline: "Tirzepatide 10mg — lihat pilihan paket dan harga di region Anda.",
-      description: "Tirzepatide 10mg dalam katalog riset Regen. Pilih paket untuk melihat harga di region Anda. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.",
-    },
-    "semaglutide": {
-      category: "RISET LABORATORIUM",
-      tagline: "Semaglutide 5mg — lihat pilihan paket dan harga di region Anda.",
-      description: "Semaglutide 5mg dalam katalog riset Regen. Pilih paket untuk melihat harga di region Anda. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.",
-    },
-    "cagrilintide": {
-      category: "RISET LABORATORIUM",
-      tagline: "Cagrilintide 3mg — lihat pilihan paket dan harga di region Anda.",
-      description: "Cagrilintide 3mg dalam katalog riset Regen. Pilih paket untuk melihat harga di region Anda. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.",
-    },
+    tirzepatide: (name) => indonesianCatalogCopy(name, 'Regen Tirze'),
+    semaglutide: (name) => indonesianCatalogCopy(name, 'Regen Sema'),
+    cagrilintide: (name) => indonesianCatalogCopy(name, 'Regen Cagri'),
     "5-amino-1mq": {
       category: "RISET LABORATORIUM",
       tagline: "5-Amino-1MQ 5mg — lihat pilihan paket dan harga di region Anda.",
@@ -130,8 +129,9 @@ const translations: Record<'ms' | 'id', Record<string, LocalizedProductCopy>> = 
     },
     retatrutide: {
       category: 'LEMAK & KOMPOSISI TUBUH',
+      catalogAlias: 'Regen Reta',
       tagline: 'Agonis tiga reseptor yang diteliti untuk komposisi tubuh.',
-      description: 'Retatrutide adalah agonis tiga reseptor (GLP-1 / GIP / glukagon). Dalam riset, senyawa ini dipelajari untuk melihat pengaruhnya pada keseimbangan energi, sinyal nafsu makan, dan komposisi tubuh. Pilihan 10mg di katalog ini khusus untuk riset laboratorium.',
+      description: 'Retatrutide (Regen Reta) adalah agonis tiga reseptor, yaitu GLP-1, GIP, dan glukagon. Dalam riset, senyawa ini dipelajari untuk melihat pengaruhnya pada keseimbangan energi, sinyal nafsu makan, dan komposisi tubuh. Pilihan 10mg di katalog ini khusus untuk riset laboratorium.',
     },
     'cjc-1295-ipamorelin': {
       category: 'OTOT & PERTUMBUHAN',
@@ -155,8 +155,9 @@ const translations: Record<'ms' | 'id', Record<string, LocalizedProductCopy>> = 
     },
     tesamorelin: {
       category: 'LEMAK & PERTUMBUHAN',
+      catalogAlias: 'Regen Tesa',
       tagline: 'Analog GHRH yang diteliti untuk lemak viseral dan hormon pertumbuhan.',
-      description: 'Tesamorelin adalah analog GHRH yang dibuat lebih stabil. Dalam riset, senyawa ini dipelajari untuk melihat pengaruhnya terhadap pengurangan lemak viseral dan rangsangan hormon pertumbuhan. Pilihan 10mg di katalog ini khusus untuk riset laboratorium.',
+      description: 'Tesamorelin (Regen Tesa) adalah analog GHRH yang dibuat lebih stabil. Dalam riset, senyawa ini dipelajari untuk melihat pengaruhnya terhadap lemak viseral dan pelepasan hormon pertumbuhan. Pilihan 10mg di katalog ini khusus untuk riset laboratorium.',
     },
     'bpc-157': {
       category: 'RECOVERY & PERBAIKAN JARINGAN',
@@ -192,10 +193,11 @@ const retaCagriCopy: Record<Language, Pick<Product, 'tagline' | 'description'>> 
   ms: { tagline: 'Gabungan Retatrutide + Cagrilintide.', description: 'Retatrutide 10mg + Cagrilintide 1.5mg, tersedia dalam pakej Cartridge dan Pen.' },
 }
 
-export function getProductCopy(product: Product, language: Language, strengthId?: string): Product {
+export function getProductCopy(product: Product, language: Language, strengthId?: string): LocalizedProduct {
+  const translation = language === 'en' ? undefined : translations[language][product.slug]
   const localized = language === 'en' ? product : {
     ...product,
-    ...translations[language][product.slug],
+    ...(typeof translation === 'function' ? translation(product.name) : translation),
     dosage: product.dosage.replaceAll('clicks', 'klik'),
   }
   const strength = getProductStrengths(product).find((item) => item.id === strengthId)
@@ -213,7 +215,7 @@ export function getProductCopy(product: Product, language: Language, strengthId?
     // A different strength must not inherit the original cartridge's click reference.
     dosage: strength.id === defaultStrength.id ? localized.dosage : '',
     ...(strength.priceKey === 'bpc-157-tb-500' ? bpcBlendCopy[language] : {}),
-    ...(strength.priceKey === 'retatrutide-cagrilintide' ? retaCagriCopy[language] : {}),
+    ...(strength.priceKey === 'retatrutide-cagrilintide' ? { ...retaCagriCopy[language], catalogAlias: undefined } : {}),
   }
 }
 
@@ -317,8 +319,8 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
     },
   },
   id: {
-    heading: 'Kenali peptides untuk kebutuhan risetmu',
-    intro: 'Ceritakan kebutuhan risetmu ke kami. Kami bantu kamu cek pilihan produk untuk region kamu.',
+    heading: 'Katalog peptida riset Regen di Indonesia',
+    intro: 'Bandingkan senyawa, ukuran, dan pilihan paket. Harga untuk Indonesia ditampilkan dalam rupiah.',
     talkToTeam: 'Tanya Tim Kami',
     viewProduct: 'Lihat Produk',
     startingPrice: 'mulai dari',

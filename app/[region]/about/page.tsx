@@ -9,7 +9,7 @@ import { BRAND_PROFILE } from '@/lib/brand-profile'
 import { getRegion, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
 import { CONTACT_EMAIL } from '@/lib/support-copy'
-import { regionalIdentity, SITE_NAME, SITE_SOCIAL_PROFILES, SITE_URL } from '@/lib/site-seo'
+import { regionalIdentity, SITE_NAME, SITE_SOCIAL_PROFILES, SITE_URL, TOKOPEDIA_STORE_URL } from '@/lib/site-seo'
 
 type Props = { params: Promise<{ region: string }> }
 
@@ -85,13 +85,25 @@ export default async function AboutRegenPage({ params }: Props) {
             <dl className="mt-6 space-y-5 text-sm">
               <div><dt className="text-muted-foreground">{copy.websiteLabel}</dt><dd className="mt-1"><a href={SITE_URL} className="break-words font-medium text-primary underline decoration-primary/25 underline-offset-4 hover:decoration-primary">regenlongevitylab.com</a></dd></div>
               <div><dt className="text-muted-foreground">{copy.emailLabel}</dt><dd className="mt-1 flex items-start gap-2"><Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><a href={`mailto:${CONTACT_EMAIL}`} className="break-all font-medium text-primary underline decoration-primary/25 underline-offset-4 hover:decoration-primary">{CONTACT_EMAIL}</a></dd></div>
+              {region.id === 'id' && (
+                <div>
+                  <dt className="text-muted-foreground">Toko resmi</dt>
+                  <dd className="mt-1">
+                    <a href={TOKOPEDIA_STORE_URL} className="font-medium text-primary underline decoration-primary/25 underline-offset-4 hover:decoration-primary">
+                      Regen Longevity di Tokopedia (Tokped)
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
             <h3 className="mt-8 border-t border-border pt-6 font-semibold text-primary">{copy.socialTitle}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.socialText}</p>
             <nav className="mt-4 flex flex-col gap-2" aria-label={copy.socialTitle}>
               {SITE_SOCIAL_PROFILES.map((profile) => (
                 <a key={profile.name} href={profile.url} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium text-primary transition-colors hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                  <SocialIcon platform={profile.name} />{profile.name}<ArrowUpRight className="ml-auto size-4" aria-hidden="true" />
+                  <SocialIcon platform={profile.name} />
+                  {region.id === 'id' && profile.name === 'TikTok' ? 'Regen Tides di TikTok (@regentides)' : profile.name}
+                  <ArrowUpRight className="ml-auto size-4" aria-hidden="true" />
                 </a>
               ))}
             </nav>

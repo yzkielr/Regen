@@ -46,6 +46,47 @@ async function initialize() {
   await ready
 }
 const cardFields = `publication - 'blocks' - 'summary' - 'description' - 'seoTitle' - 'authorAvatar'`
+
+const catalogReadings = [
+  {
+    productSlug: 'retatrutide',
+    productLabel: 'Retatrutide (Regen Reta)',
+    originalSlug: 'semaglutide-vs-retatrutide-apa-perbedaannya-untuk-weight-loss',
+  },
+  {
+    productSlug: 'tesamorelin',
+    productLabel: 'Tesamorelin (Regen Tesa)',
+    originalSlug: 'lemak-perut-vs-lemak-bawah-kulit-apa-bedanya-dan-bagaimana-peran-tesamorelin',
+  },
+]
+
+export async function publishedCatalogReadings(productSlug?: string) {
+  const pairs = productSlug === undefined
+    ? catalogReadings
+    : catalogReadings.filter((pair) => pair.productSlug === productSlug)
+  if (!pairs.length || !connectionString()) return []
+  try {
+    // A previously published slug stays reserved when the editor renames an article.
+    const { rows } = await db().query<{ original: string; id: string; slug: string; title: string }>(
+      `SELECT requested.slug AS original, a.id, a.publication->>'slug' AS slug, a.publication->>'title' AS title
+       FROM unnest($1::text[]) AS requested(slug)
+       LEFT JOIN regen_article_paths p ON p.language='id' AND p.slug=requested.slug
+       JOIN regen_articles a ON a.language='id' AND a.publication IS NOT NULL
+         AND (a.publication->>'slug'=requested.slug OR a.id=p.id)`,
+      [pairs.map((pair) => pair.originalSlug)],
+    )
+    return pairs.flatMap((pair) => {
+      const article = rows.find((row) => row.original === pair.originalSlug)
+      return article ? [{ productSlug: pair.productSlug, productLabel: pair.productLabel, article }] : []
+    })
+  } catch (error) {
+    // The catalog can still be served while the article database is unavailable.
+    const code = (error as { code?: string }).code
+    if (code !== '42P01') console.error('Could not load catalog reading links', code)
+    return []
+  }
+}
+
 export async function relatedPublications(article: Publication): Promise<ArticleCard[]> {
   const { rows } = await db().query<{ card: ArticleCard }>(
     `
