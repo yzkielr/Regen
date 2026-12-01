@@ -1,0 +1,138 @@
+{
+  "spreadsheetId": "1kBjIQ498O3CDZ3d2GzyNS8zG6SJDJbM5A7kwonf6qQk",
+  "sheet": "idr pricing v2",
+  "sheetId": 1759888008,
+  "checkedAt": "2026-12-01",
+  "nasalPricingRule": "NAD+ 1000 mg Nasal Spray uses Cartridge price in the same region",
+  "rows": [
+    {
+      "row": 7,
+      "key": "retatrutide-cagrilintide",
+      "product": "Retatrutide + Cagritlintide",
+      "strength": "10mg + 1,5mg",
+      "prices": {
+        "eu": [
+          null,
+          105,
+          154
+        ],
+        "uk": [
+          null,
+          88,
+          129
+        ],
+        "au": [
+          null,
+          172,
+          254
+        ],
+        "sg": [
+          null,
+          148,
+          218
+        ],
+        "us": [
+          null,
+          114,
+          169
+        ],
+        "my": [
+          null,
+          471,
+          696
+        ],
+        "id": [
+          null,
+          2099000,
+          3099000
+        ]
+      }
+    },
+    {
+      "row": 13,
+      "key": "nad-plus-1000mg",
+      "product": "NAD+",
+      "strength": "1000 mg",
+      "prices": {
+        "eu": [
+          90,
+          130,
+          180
+        ],
+        "uk": [
+          80,
+          110,
+          150
+        ],
+        "au": [
+          150,
+          200,
+          280
+        ],
+        "sg": [
+          130,
+          180,
+          250
+        ],
+        "us": [
+          100,
+          140,
+          200
+        ],
+        "my": [
+          420,
+          580,
+          810
+        ],
+        "id": [
+          1330000,
+          1530000,
+          2530000
+        ]
+      }
+    },
+    {
+      "row": 24,
+      "key": "cagrilintide",
+      "product": "Cagrilintide",
+      "strength": "3mg",
+      "prices": {
+        "eu": [
+          null,
+          110,
+          160
+        ],
+        "uk": [
+          null,
+          100,
+          140
+        ],
+        "au": [
+          null,
+          180,
+          270
+        ],
+        "sg": [
+          null,
+          160,
+          240
+        ],
+        "us": [
+          null,
+          130,
+          180
+        ],
+        "my": [
+          null,
+          530,
+          750
+        ],
+        "id": [
+          null,
+          1299000,
+          2299000
+        ]
+      }
+    }
+  ]
+}

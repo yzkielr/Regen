@@ -7,7 +7,7 @@ import { useRegion } from '@/components/region-provider'
 import { catalogCopy } from '@/lib/product-copy'
 import { getProductVariants, type VariantId } from '@/lib/products'
 
-const formatImages: Record<VariantId, string> = {
+const formatImages: Record<Exclude<VariantId, 'nasal'>, string> = {
   basic: '/products/basic-package.png',
   cartridge: '/products/cartridge-package.jpeg',
   pen: '/products/pen-package.jpeg',
