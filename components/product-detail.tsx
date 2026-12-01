@@ -34,10 +34,9 @@ type ProductSelection = {
 export function ProductDetail({ product }: { product: Product }) {
   const { region, language, href } = useRegion()
   const copy = catalogCopy[language]
-  const variants = getProductVariants(region.id)
   const strengths = getProductStrengths(product)
   const defaultStrength = getDefaultProductStrength(product)
-  const defaultVariant = variants.find((v) => v.id === 'cartridge')?.id ?? variants[0].id
+  const defaultVariant: VariantId = 'cartridge'
   const [selection, setSelection] = useState<ProductSelection>({
     regionId: region.id,
     productSlug: product.slug,
@@ -48,10 +47,11 @@ export function ProductDetail({ product }: { product: Product }) {
   const sameProduct = selection.productSlug === product.slug
   const strength = (sameProduct ? strengths.find((item) => item.id === selection.strengthId) : undefined) ?? defaultStrength
   const priceKey = strength?.priceKey ?? product.slug
+  const variants = getProductVariants(region.id, priceKey)
   const localized = getProductCopy(product, language, strength?.id)
 
   function availableVariant(requested: VariantId, key: string): VariantId {
-    const available = variants.filter((v) => isRegionalVariantSelectable(region.id, key, v.id))
+    const available = getProductVariants(region.id, key).filter((v) => isRegionalVariantSelectable(region.id, key, v.id))
     return available.find((v) => v.id === requested)?.id
       ?? available.find((v) => v.id === 'cartridge')?.id
       ?? available[0]?.id
@@ -90,6 +90,10 @@ export function ProductDetail({ product }: { product: Product }) {
       variant: null,
     },
   ]
+  // Only show the package formats offered for this exact product/strength.
+  for (let i = gallery.length - 1; i >= 0; i--) {
+    if (gallery[i].variant && !variants.some((item) => item.id === gallery[i].variant)) gallery.splice(i, 1)
+  }
 
   const activeImage = sameProduct && selection.variant === variant &&
     selection.strengthId === (strength?.id ?? null) && gallery[selection.activeImage]
@@ -167,7 +171,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 const selected = idx === activeImage
                 return (
                   <button
-                    key={img.src}
+                    key={`${img.variant ?? 'product'}-${img.src}`}
                     type="button"
                     onClick={() => selectImage(idx)}
                     disabled={img.variant !== null && !isRegionalVariantSelectable(region.id, priceKey, img.variant)}
@@ -217,7 +221,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 / {active.label.toLowerCase()}
               </span>
             </div>
-            {variant !== 'basic' && localized.dosage && (
+            {variant !== 'basic' && variant !== 'nasal' && localized.dosage && (
               <p className="mt-1 text-xs text-muted-foreground">
                 {copy.labelReference}: {localized.dosage}
               </p>

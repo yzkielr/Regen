@@ -3,7 +3,7 @@
 
 import type { RegionId } from './regions'
 
-export type VariantId = 'basic' | 'cartridge' | 'pen'
+export type VariantId = 'basic' | 'cartridge' | 'pen' | 'nasal'
 
 export interface ProductVariant {
   id: VariantId
@@ -13,7 +13,7 @@ export interface ProductVariant {
 
 // Display copy is localized in product-copy.ts; market prices belong in
 // region-pricing.ts.
-export const VARIANTS: ProductVariant[] = [
+export const VARIANTS: (ProductVariant & { id: Exclude<VariantId, 'nasal'> })[] = [
   {
     id: 'basic',
     label: 'Basic Package',
@@ -33,7 +33,15 @@ export const VARIANTS: ProductVariant[] = [
 
 // Shared package types across regions. Product-specific prices and availability
 // are resolved in region-pricing.ts.
-export function getProductVariants(_regionId: RegionId): ProductVariant[] {
+export function getProductVariants(regionId: RegionId): typeof VARIANTS
+export function getProductVariants(regionId: RegionId, priceKey: string): ProductVariant[]
+export function getProductVariants(_regionId: RegionId, priceKey?: string): ProductVariant[] {
+  if (priceKey === 'retatrutide-cagrilintide') {
+    return VARIANTS.filter((variant) => variant.id !== 'basic')
+  }
+  if (priceKey === 'nad-plus-1000mg') {
+    return [...VARIANTS, { id: 'nasal', label: 'Nasal Spray', note: 'NAD+ 1000mg Nasal Spray.' }]
+  }
   return VARIANTS
 }
 
@@ -75,6 +83,7 @@ const PRODUCT_STRENGTHS: Readonly<Record<string, readonly ProductStrength[]>> = 
     { id: '10mg', mg: 10, name: 'Retatrutide 10mg', priceKey: 'retatrutide' },
     { id: '20mg', mg: 20, name: 'Retatrutide 20mg', priceKey: 'retatrutide-20mg' },
     { id: '60mg', mg: 60, name: 'Retatrutide 60mg', priceKey: 'retatrutide-60mg' },
+    { id: 'cagri', mg: 10, label: 'Reta + Cagri 10 mg + 1.5 mg', name: 'Retatrutide + Cagrilintide 10mg + 1.5mg', priceKey: 'retatrutide-cagrilintide', image: '/products/cartridge-package.jpeg' },
   ],
   tesamorelin: [
     { id: '10mg', mg: 10, name: 'Tesamorelin 10mg', priceKey: 'tesamorelin' },
@@ -236,11 +245,11 @@ export const products: Product[] = [
   },
   {
     slug: "cagrilintide",
-    name: "Cagrilintide 5mg",
+    name: "Cagrilintide 3mg",
     category: 'LABORATORY RESEARCH',
     image: '/products/Cagrilintide-v.png',
-    tagline: "Cagrilintide 5mg — explore package options and regional pricing.",
-    description: "Cagrilintide 5mg in the Regen research catalog. Select a package to view its price in your region. Contact our team to confirm product specifications, package contents and availability.",
+    tagline: "Cagrilintide 3mg — explore Cartridge and Pen packages.",
+    description: "Cagrilintide 3mg in the Regen research catalog, available in Cartridge and Pen packages. Select a package to view its price in your region.",
     dosage: '',
   },
   {

@@ -1,7 +1,7 @@
 import type { VariantId } from './products'
 import type { Region, RegionId } from './regions'
 
-type ProductPriceTable = Readonly<Record<string, Readonly<Record<VariantId, number | null>>>>
+type ProductPriceTable = Readonly<Record<string, Readonly<Record<Exclude<VariantId, 'nasal'>, number | null>>>>
 
 /** Website prices from "regen pricing web", tab "idr pricing v2" (19 October 2026).
  * Rows 6-24 cover 16 catalog products and 3 additional selectable strengths.
@@ -21,6 +21,7 @@ type ProductPriceTable = Readonly<Record<string, Readonly<Record<VariantId, numb
 export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTable>> = {
   // AUD normal prices: Basic E, Cartridge N, Pen W.
   au: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 172, pen: 254 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 150, pen: 290 },
     'retatrutide-60mg': { basic: null, cartridge: 330, pen: 410 },
     'retatrutide': { basic: 170, cartridge: 230, pen: 310 }, // Row 6.
@@ -48,6 +49,7 @@ export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTabl
   },
   // EUR normal prices: Basic C, Cartridge L, Pen U.
   eu: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 105, pen: 154 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 90, pen: 180 },
     'retatrutide-60mg': { basic: null, cartridge: 200, pen: 250 },
     'retatrutide': { basic: 100, cartridge: 140, pen: 190 }, // Row 6.
@@ -75,6 +77,7 @@ export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTabl
   },
   // USD normal prices: Basic G, Cartridge P, Pen Y.
   us: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 114, pen: 169 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 100, pen: 200 },
     'retatrutide-60mg': { basic: null, cartridge: 220, pen: 280 },
     'retatrutide': { basic: 120, cartridge: 160, pen: 210 }, // Row 6.
@@ -102,6 +105,7 @@ export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTabl
   },
   // GBP normal prices: Basic D, Cartridge M, Pen V.
   uk: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 88, pen: 129 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 80, pen: 150 },
     'retatrutide-60mg': { basic: null, cartridge: 170, pen: 210 },
     'retatrutide': { basic: 90, cartridge: 120, pen: 160 }, // Row 6.
@@ -129,6 +133,7 @@ export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTabl
   },
   // SGD normal prices: Basic F, Cartridge O, Pen X.
   sg: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 148, pen: 218 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 130, pen: 250 },
     'retatrutide-60mg': { basic: null, cartridge: 290, pen: 360 },
     'retatrutide': { basic: 150, cartridge: 200, pen: 270 }, // Row 6.
@@ -156,6 +161,7 @@ export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTabl
   },
   // MYR normal prices: Basic H, Cartridge Q, Pen Z.
   my: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 471, pen: 696 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 410, pen: 790 },
     'retatrutide-60mg': { basic: null, cartridge: 900, pen: 1120 },
     'retatrutide': { basic: 480, cartridge: 640, pen: 870 }, // Row 6.
@@ -183,6 +189,7 @@ export const REGIONAL_PRODUCT_PRICES: Readonly<Record<RegionId, ProductPriceTabl
   },
   // IDR after-discount prices: Basic I, Cartridge R, Pen AA.
   id: {
+    'retatrutide-cagrilintide': { basic: null, cartridge: 2099000, pen: 3099000 }, // Sheet row 7, 1 Dec 2026.
     'retatrutide-20mg': { basic: null, cartridge: 1_799_000, pen: 3_499_000 },
     'retatrutide-60mg': { basic: null, cartridge: 3_999_000, pen: 4_999_000 },
     'retatrutide': { basic: 1_599_000, cartridge: 1_099_000, pen: 2_799_000 }, // Row 6; Cartridge overridden by owner 26 Oct 2026.
@@ -217,7 +224,7 @@ export const INDONESIAN_PRODUCT_PRICES: ProductPriceTable = REGIONAL_PRODUCT_PRI
  * Retained for import compatibility. Flat region-wide fallback prices are
  * retired because the workbook now specifies prices for each product.
  */
-export const REGIONAL_PRICES: Record<RegionId, Record<Exclude<VariantId, 'basic'>, number | null>> = {
+export const REGIONAL_PRICES: Record<RegionId, Record<Exclude<VariantId, 'basic' | 'nasal'>, number | null>> = {
   au: { cartridge: null, pen: null },
   eu: { cartridge: null, pen: null },
   us: { cartridge: null, pen: null },
@@ -234,6 +241,8 @@ export function getRegionalPriceAmount(regionId: RegionId, productSlug: string, 
   if (!Object.hasOwn(regionalPrices, productSlug)) return null
 
   const prices = regionalPrices[productSlug]
+  // The owner prices NAD+ 1000mg Nasal Spray identically to Cartridge in each region.
+  if (variant === 'nasal') return productSlug === 'nad-plus-1000mg' ? prices.cartridge : null
   return Object.hasOwn(prices, variant) ? prices[variant] : null
 }
 
@@ -246,6 +255,7 @@ const OUT_OF_STOCK: Partial<Record<RegionId, Readonly<Record<string, readonly Va
 
 /** L16:S17 and U16:AB17 are dashes, so these formats are not available. */
 const UNAVAILABLE_FORMATS: Readonly<Record<string, readonly VariantId[]>> = {
+  'retatrutide-cagrilintide': ['basic'],
   'retatrutide-20mg': ['basic'],
   'retatrutide-60mg': ['basic'],
   semax: ['cartridge', 'pen'],
@@ -253,6 +263,9 @@ const UNAVAILABLE_FORMATS: Readonly<Record<string, readonly VariantId[]>> = {
 }
 
 export function getRegionalPriceStatus(regionId: RegionId, productSlug: string, variant: VariantId): RegionalPriceStatus {
+  // Keep the Basic card visible but unavailable for Cagrilintide in every market.
+  if (productSlug === 'cagrilintide' && variant === 'basic') return 'out-of-stock'
+  if (variant === 'nasal' && productSlug !== 'nad-plus-1000mg') return 'unavailable'
   if (Object.hasOwn(UNAVAILABLE_FORMATS, productSlug) && UNAVAILABLE_FORMATS[productSlug].includes(variant)) {
     return 'unavailable'
   }

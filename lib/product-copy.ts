@@ -38,8 +38,8 @@ const translations: Record<'ms' | 'id', Record<string, LocalizedProductCopy>> = 
     },
     "cagrilintide": {
       category: "KAJIAN MAKMAL",
-      tagline: "Cagrilintide 5mg — lihat pilihan pakej dan harga di rantau anda.",
-      description: "Cagrilintide 5mg dalam katalog kajian Regen. Pilih pakej untuk melihat harga di rantau anda. Hubungi pasukan kami untuk mengesahkan spesifikasi produk, kandungan pakej dan ketersediaannya.",
+      tagline: "Cagrilintide 3mg — lihat pilihan pakej dan harga di rantau anda.",
+      description: "Cagrilintide 3mg dalam katalog kajian Regen. Pilih pakej untuk melihat harga di rantau anda. Hubungi pasukan kami untuk mengesahkan spesifikasi produk, kandungan pakej dan ketersediaannya.",
     },
     "5-amino-1mq": {
       category: "KAJIAN MAKMAL",
@@ -120,8 +120,8 @@ const translations: Record<'ms' | 'id', Record<string, LocalizedProductCopy>> = 
     },
     "cagrilintide": {
       category: "RISET LABORATORIUM",
-      tagline: "Cagrilintide 5mg — lihat pilihan paket dan harga di region Anda.",
-      description: "Cagrilintide 5mg dalam katalog riset Regen. Pilih paket untuk melihat harga di region Anda. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.",
+      tagline: "Cagrilintide 3mg — lihat pilihan paket dan harga di region Anda.",
+      description: "Cagrilintide 3mg dalam katalog riset Regen. Pilih paket untuk melihat harga di region Anda. Hubungi tim kami untuk memastikan spesifikasi produk, isi paket, dan ketersediaannya.",
     },
     "5-amino-1mq": {
       category: "RISET LABORATORIUM",
@@ -186,6 +186,12 @@ const bpcBlendCopy: Record<Language, Pick<Product, 'tagline' | 'description'>> =
   },
 }
 
+const retaCagriCopy: Record<Language, Pick<Product, 'tagline' | 'description'>> = {
+  en: { tagline: 'Retatrutide + Cagrilintide combination.', description: 'Retatrutide 10mg + Cagrilintide 1.5mg, available in Cartridge and Pen packages.' },
+  id: { tagline: 'Kombinasi Retatrutide + Cagrilintide.', description: 'Retatrutide 10mg + Cagrilintide 1,5mg, tersedia dalam paket Cartridge dan Pen.' },
+  ms: { tagline: 'Gabungan Retatrutide + Cagrilintide.', description: 'Retatrutide 10mg + Cagrilintide 1.5mg, tersedia dalam pakej Cartridge dan Pen.' },
+}
+
 export function getProductCopy(product: Product, language: Language, strengthId?: string): Product {
   const localized = language === 'en' ? product : {
     ...product,
@@ -207,6 +213,7 @@ export function getProductCopy(product: Product, language: Language, strengthId?
     // A different strength must not inherit the original cartridge's click reference.
     dosage: strength.id === defaultStrength.id ? localized.dosage : '',
     ...(strength.priceKey === 'bpc-157-tb-500' ? bpcBlendCopy[language] : {}),
+    ...(strength.priceKey === 'retatrutide-cagrilintide' ? retaCagriCopy[language] : {}),
   }
 }
 
@@ -235,7 +242,7 @@ type CatalogCopy = {
   imageAlt: string
   formatsHeading: string
   formatsBody: string
-  formats: Record<VariantId, { name: string; body: string }>
+  formats: Record<Exclude<VariantId, 'nasal'>, { name: string; body: string }>
 }
 
 export const catalogCopy: Record<Language, CatalogCopy> = {
@@ -260,6 +267,7 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
     recommendedBody: 'Explore other research peptides in the Regen catalog.',
     usps: ['Laboratory documentation', 'Batch-specific COA', 'Ask about shipping', 'Research support'],
     variants: {
+      nasal: { label: 'Nasal Spray', note: 'NAD+ 1000mg in Nasal Spray format.', alt: 'NAD+ 1000mg Nasal Spray' },
       basic: { label: 'Basic Package', note: 'Ask our team to confirm Basic Package contents and product details.', alt: 'Basic Package packaging' },
       cartridge: { label: 'Cartridge Package', note: 'Refill cartridge for the compatible Regen Pen device.', alt: 'Cartridge Package packaging' },
       pen: { label: 'Pen Package', note: 'Pre-filled pen package for laboratory research.', alt: 'Pen Package packaging' },
@@ -294,6 +302,7 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
     recommendedBody: 'Kenali peptides lain untuk kajian makmal dalam katalog Regen.',
     usps: ['Dokumen makmal', 'COA per batch', 'Tanya tentang penghantaran', 'Support untuk kajian'],
     variants: {
+      nasal: { label: 'Nasal Spray', note: 'NAD+ 1000mg dalam format Nasal Spray.', alt: 'NAD+ 1000mg Nasal Spray' },
       basic: { label: 'Basic Package', note: 'Tanya kami tentang isi Basic Package dan detail produknya.', alt: 'gambar Basic Package' },
       cartridge: { label: 'Cartridge Package', note: 'Cartridge refill untuk Regen Pen yang serasi.', alt: 'gambar Cartridge Package' },
       pen: { label: 'Pen Package', note: 'Pen yang sudah diisi, untuk kajian makmal sahaja.', alt: 'gambar Pen Package' },
@@ -329,6 +338,7 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
     recommendedBody: 'Lihat peptides lainnya untuk riset laboratorium di katalog Regen.',
     usps: ['Dokumen lab', 'COA per batch', 'Tanya soal pengiriman', 'Support riset'],
     variants: {
+      nasal: { label: 'Nasal Spray', note: 'NAD+ 1000mg dalam format Nasal Spray.', alt: 'NAD+ 1000mg Nasal Spray' },
       basic: { label: 'Basic Package', note: 'Tanyakan isi Basic Package dan detail produknya ke tim kami.', alt: 'foto Basic Package' },
       cartridge: { label: 'Cartridge Package', note: 'Cartridge refill untuk Regen Pen yang kompatibel.', alt: 'foto Cartridge Package' },
       pen: { label: 'Pen Package', note: 'Pen yang sudah terisi, untuk keperluan riset anda', alt: 'foto Pen Package' },
