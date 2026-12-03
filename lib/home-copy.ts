@@ -5,6 +5,7 @@ type HomeCopy = {
   freeConsultation: string
   startConsultation: string
   hero: {
+    tagline: string
     trusted: string
     body: string
     settings: string
@@ -423,12 +424,15 @@ const REGIONAL_REVIEWS: Record<Exclude<RegionId, 'id'>, HomeCopy['reviews']> = {
   }
 }
 
+const englishHeroTagline = 'Your partner in peptide innovation.'
+
 export const homeCopy: Record<Language, HomeCopy> = {
   en: {
     viewCatalog: 'View Catalog',
     freeConsultation: 'Free Consultation via WA',
     startConsultation: 'Start Free Consultation via WA',
     hero: {
+      tagline: englishHeroTagline,
       trusted: 'Trusted and used by influencers, physicians, and wellness practitioners.',
       body: 'European research-grade peptides for fat loss, muscle gain, regeneration & lifespan, recovery, and cognitive focus — all on one platform.',
       settings: 'Your regional settings',
@@ -477,6 +481,7 @@ export const homeCopy: Record<Language, HomeCopy> = {
     freeConsultation: 'Konsultasi Percuma via WA',
     startConsultation: 'Mulakan Konsultasi Percuma via WA',
     hero: {
+      tagline: englishHeroTagline,
       trusted: 'Dipercayai dan digunakan oleh influencer, doktor dan profesional wellness.',
       body: 'Research-grade peptides dari Eropah untuk fat loss, pembinaan otot, regenerasi dan longevity, recovery serta fokus kognitif — semuanya dalam satu platform.',
       settings: 'Pilihan region anda',
@@ -525,6 +530,7 @@ export const homeCopy: Record<Language, HomeCopy> = {
     freeConsultation: 'Konsultasi Gratis via WA',
     startConsultation: 'Mulai Konsultasi Gratis via WA',
     hero: {
+      tagline: 'Capai tujuanmu bersama Regen.',
       trusted: 'Dipercaya dan digunakan oleh influencer, dokter, dan praktisi wellness.',
       body: 'Research-grade peptides dari Eropa untuk fat loss, pembentukan otot, regenerasi dan longevity, recovery, serta fokus kognitif — semuanya di satu platform.',
       settings: 'Pilihan region kamu',

@@ -117,7 +117,7 @@ export function Hero() {
                   {SITE_NAME}
                 </h1>
                 <p className="text-sm font-semibold text-accent mt-0.5">
-                  Your partner in peptide innovation.
+                  {copy.hero.tagline}
                 </p>
               </motion.div>
 
