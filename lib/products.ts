@@ -48,6 +48,9 @@ export function getProductVariants(_regionId: RegionId, priceKey?: string): Prod
 export interface Product {
   slug: string
   name: string
+  /** Labeled content when the product name does not already include it. */
+  labelContent?: string
+  catalogCoa?: CatalogCoa
   category: string
   image: string
   /** Short supporting line shown on cards. */
@@ -58,21 +61,29 @@ export interface Product {
   dosage: string
 }
 
+interface CatalogCoa {
+  lot: string
+  href: string
+}
+
 export interface ProductStrength {
   id: string
   mg: number
   label?: string
+  combination?: boolean
   name: string
   /** Internal pricing key; the public product URL stays unchanged. */
   priceKey: string
   /** Optional photo for this exact strength. Otherwise use the catalog illustration. */
   image?: string
+  /** Lot printed on the report for this sample, independent of current inventory. */
+  catalogCoa?: CatalogCoa
 }
 
 const PRODUCT_STRENGTHS: Readonly<Record<string, readonly ProductStrength[]>> = {
   'bpc-157': [
-    { id: '10mg', mg: 10, label: 'BPC-157 10 mg', name: 'BPC-157 10mg', priceKey: 'bpc-157' },
-    { id: 'tb-500', mg: 10, label: 'BPC-157 + TB-500 10 mg', name: 'BPC-157 + TB-500 10mg', priceKey: 'bpc-157-tb-500' },
+    { id: '10mg', mg: 10, label: 'BPC-157 10 mg', name: 'BPC-157 10mg', priceKey: 'bpc-157', catalogCoa: { lot: 'LREGENBP03', href: '/coa/bpc-157' } },
+    { id: 'tb-500', mg: 10, label: 'BPC-157 + TB-500 10 mg', name: 'BPC-157 + TB-500 10mg', priceKey: 'bpc-157-tb-500', combination: true, catalogCoa: { lot: 'LREGENBT05', href: '/coa/bpc-157-tb-500' } },
   ],
   'mots-c': [
     { id: '10mg', mg: 10, name: 'MOTS-C 10mg', priceKey: 'mots-c' },
@@ -80,22 +91,22 @@ const PRODUCT_STRENGTHS: Readonly<Record<string, readonly ProductStrength[]>> = 
     { id: '40mg', mg: 40, name: 'MOTS-C 40mg', priceKey: 'mots-c-40mg' },
   ],
   retatrutide: [
-    { id: '10mg', mg: 10, name: 'Retatrutide 10mg', priceKey: 'retatrutide' },
+    { id: '10mg', mg: 10, name: 'Retatrutide 10mg', priceKey: 'retatrutide', catalogCoa: { lot: '01.17', href: '/coa/retatrutide-10mg' } },
     { id: '20mg', mg: 20, name: 'Retatrutide 20mg', priceKey: 'retatrutide-20mg' },
-    { id: '60mg', mg: 60, name: 'Retatrutide 60mg', priceKey: 'retatrutide-60mg' },
-    { id: 'cagri', mg: 10, label: 'Reta + Cagri 10 mg + 1.5 mg', name: 'Retatrutide + Cagrilintide 10mg + 1.5mg', priceKey: 'retatrutide-cagrilintide', image: '/products/cartridge-package.jpeg' },
+    { id: '60mg', mg: 60, name: 'Retatrutide 60mg', priceKey: 'retatrutide-60mg', catalogCoa: { lot: 'LREGENRT03', href: '/coa/retatrutide-60mg' } },
+    { id: 'cagri', mg: 10, label: 'Reta + Cagri 10 mg + 1.5 mg', name: 'Retatrutide + Cagrilintide 10mg + 1.5mg', priceKey: 'retatrutide-cagrilintide', combination: true, image: '/products/cartridge-package.jpeg' },
   ],
   tesamorelin: [
     { id: '10mg', mg: 10, name: 'Tesamorelin 10mg', priceKey: 'tesamorelin' },
-    { id: '20mg', mg: 20, name: 'Tesamorelin 20mg', priceKey: 'tesamorelin-20mg' },
+    { id: '20mg', mg: 20, name: 'Tesamorelin 20mg', priceKey: 'tesamorelin-20mg', catalogCoa: { lot: 'LREGENTE03', href: '/coa/tesamorelin' } },
   ],
   'ghk-cu': [
     { id: '50mg', mg: 50, name: 'GHK-Cu 50mg', priceKey: 'ghk-cu-50mg' },
-    { id: '100mg', mg: 100, name: 'GHK-Cu 100mg', priceKey: 'ghk-cu' },
+    { id: '100mg', mg: 100, name: 'GHK-Cu 100mg', priceKey: 'ghk-cu', catalogCoa: { lot: 'LREGENGC05', href: '/coa/ghk-cu' } },
   ],
   'nad-plus': [
-    { id: '500mg', mg: 500, name: 'NAD+ 500mg', priceKey: 'nad-plus' },
-    { id: '1000mg', mg: 1000, name: 'NAD+ 1000mg', priceKey: 'nad-plus-1000mg' },
+    { id: '500mg', mg: 500, name: 'NAD+ 500mg', priceKey: 'nad-plus', catalogCoa: { lot: 'LREGENNA08', href: '/coa/nad-plus' } },
+    { id: '1000mg', mg: 1000, name: 'NAD+ 1000mg', priceKey: 'nad-plus-1000mg', catalogCoa: { lot: 'LREGENNA08', href: '/coa/nad-plus' } },
   ],
 }
 
@@ -106,7 +117,9 @@ export function getProductStrengths(product: Product): readonly ProductStrength[
 export function getDefaultProductStrength(product: Product): ProductStrength | undefined {
   return getProductStrengths(product).find((strength) => strength.priceKey === product.slug)
 }
-
+export function catalogFamilyName(product: Product): string {
+  return product.name.replace(/\s+\d+(?:[.,]\d+)?\s*(?:mg|IU)\b/gi, '').trim()
+}
 
 export const products: Product[] = [
   {
@@ -132,6 +145,8 @@ export const products: Product[] = [
   {
     slug: 'klow80',
     name: 'KLOW80',
+    labelContent: '80 mg',
+    catalogCoa: { lot: 'LREGENKL04', href: '/coa/klow80' },
     category: 'RECOVERY & HEALING BLEND',
     image: '/products/klow80.jpeg',
     tagline: 'Multi-peptide blend studied for repair and recovery.',
@@ -192,6 +207,7 @@ export const products: Product[] = [
   {
     slug: "semax",
     name: "Semax 10mg",
+    catalogCoa: { lot: 'LREGENSX03', href: '/coa/semax' },
     category: 'LABORATORY RESEARCH',
     image: '/products/Semax-v.png',
     tagline: "Semax 10mg — explore package options and regional pricing.",
@@ -228,6 +244,7 @@ export const products: Product[] = [
   {
     slug: "tirzepatide",
     name: "Tirzepatide 10mg",
+    catalogCoa: { lot: 'LREGENRT03', href: '/coa/tirzepatide' },
     category: 'LABORATORY RESEARCH',
     image: '/products/Tirzepatide-v.png',
     tagline: "Tirzepatide 10mg — explore package options and regional pricing.",
@@ -237,6 +254,7 @@ export const products: Product[] = [
   {
     slug: "semaglutide",
     name: "Semaglutide 5mg",
+    catalogCoa: { lot: 'LREGENSG06', href: '/coa/semaglutide' },
     category: 'LABORATORY RESEARCH',
     image: '/products/Semaglutide-v.png',
     tagline: "Semaglutide 5mg — explore package options and regional pricing.",
@@ -262,6 +280,10 @@ export const products: Product[] = [
     dosage: '',
   },
 ]
+
+export const catalogProducts = [...products].sort((a, b) =>
+  a.name.localeCompare(b.name, 'en', { numeric: true, sensitivity: 'base' }),
+)
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug)

@@ -4,7 +4,7 @@ import { Product3DCarousel } from '@/components/product-3d-carousel'
 import { ProductCard } from '@/components/product-card'
 import { ConsultationButton } from '@/components/consultation-button'
 import { Reveal, Stagger, StaggerItem } from '@/components/reveal'
-import { products } from '@/lib/products'
+import { catalogProducts } from '@/lib/products'
 import { useRegion } from '@/components/region-provider'
 import { catalogCopy } from '@/lib/product-copy'
 
@@ -38,7 +38,7 @@ export function Products() {
           </Reveal>
 
           <Stagger className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-            {products.map((product) => (
+            {catalogProducts.map((product) => (
               <StaggerItem key={product.slug} className="h-full">
                 <ProductCard product={product} />
               </StaggerItem>

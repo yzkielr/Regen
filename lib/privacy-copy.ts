@@ -166,6 +166,10 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
           },
           {
             "kind": "p",
+            "text": "Saat Anda mengonfirmasi usia 21 tahun atau lebih untuk membuka katalog, Regen menyimpan pilihan itu dalam cookie sesi. Konfirmasi ini tidak meminta tanggal lahir atau dokumen identitas."
+          },
+          {
+            "kind": "p",
             "text": "Penggunaan teknologi analitik atau pemasaran, jika diaktifkan, perlu dijelaskan secara terpisah beserta pilihan persetujuannya sesuai ketentuan yang berlaku. Persetujuan tidak dianggap diberikan hanya karena Anda membuka halaman ini."
           }
         ]
@@ -399,6 +403,10 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
           },
           {
             "kind": "p",
+            "text": "When you confirm that you are 21 or older to enter the catalog, Regen remembers your choice in a session cookie. This confirmation does not ask for your date of birth or identity documents."
+          },
+          {
+            "kind": "p",
             "text": "Any analytics or marketing technologies, if enabled, need to be explained separately, along with consent choices required by applicable rules. Opening this page alone is not treated as consent."
           }
         ]
@@ -629,6 +637,10 @@ export const privacyCopy: Record<Language, PrivacyCopy> = {
           {
             "kind": "p",
             "text": "Laman web mungkin menggunakan kuki atau storan pelayar untuk mengingati pilihan rantau, bahasa dan mata wang anda serta menyokong fungsi perkhidmatan. Anda boleh mengurus atau memadamkannya melalui tetapan pelayar; sesetengah keutamaan mungkin perlu dipilih semula."
+          },
+          {
+            "kind": "p",
+            "text": "Apabila anda mengesahkan umur 21 tahun ke atas untuk melihat katalog, Regen mengingati pilihan itu dalam kuki sesi. Pengesahan ini tidak meminta tarikh lahir atau dokumen pengenalan."
           },
           {
             "kind": "p",

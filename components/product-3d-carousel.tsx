@@ -12,7 +12,7 @@ import {
 import type { MotionValue } from 'framer-motion'
 import { ProductImage as Image } from '@/components/product-image'
 import Link from 'next/link'
-import { products } from '@/lib/products'
+import { catalogProducts } from '@/lib/products'
 import { useRegion } from '@/components/region-provider'
 import { catalogCopy, getProductCopy } from '@/lib/product-copy'
 import { getCatalogPriceVariant, getRegionalPriceAmount, getRegionalPriceLabel } from '@/lib/region-pricing'
@@ -51,7 +51,7 @@ const FLOAT_X_DURATION = 20000 // Siklus kanan-kiri: 20 detik.
 const WHEEL_SENSITIVITY = 0.2
 const DRAG_SENSITIVITY = 0.45
 // Jumlah dan urutan selalu mengikuti katalog; tidak ada daftar produk manual.
-const PRODUCT_COUNT = Math.max(products.length, 1)
+const PRODUCT_COUNT = Math.max(catalogProducts.length, 1)
 const STEP = 360 / PRODUCT_COUNT
 const DEG = Math.PI / 180
 const clamp = (value: number, min: number, max: number) =>
@@ -210,7 +210,7 @@ function OrbitProduct({
 export function Product3DCarousel() {
   const { region, language, href } = useRegion()
   const copy = catalogCopy[language]
-  const wheelProducts: WheelProduct[] = products.map((product) => {
+  const wheelProducts: WheelProduct[] = catalogProducts.map((product) => {
     const localized = getProductCopy(product, language)
     const catalogVariant = getCatalogPriceVariant(region.id, product.slug)
     return {

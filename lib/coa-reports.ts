@@ -1,6 +1,6 @@
 /** PDFs supplied by Regen through Drive or direct owner upload.
- * Server-side allowlist only. These pages are unlisted, not password protected.
- * Keep this registry out of storefront navigation, catalog data and sitemaps.
+ * Server-side file allowlist. Catalog links point to reports for documented
+ * sample lots and labeled strengths. Other reports remain available by direct URL.
  */
 export interface CoaDocument {
   id: string

@@ -67,18 +67,19 @@ server secrets**, using the same Flip for Business account. No Flip secret is
 required in the public frontend. Until those secrets and the callback in Flip
 are configured, the new branch remains unavailable for live invoice creation.
 
-## Unlisted COA pages
+## COA pages
 
-The 26 original PDFs supplied on 5 October 2026 are stored in
-`lab-documents/coa/` and grouped into 25 product pages by `lib/coa-reports.ts`.
-Retatrutide includes its summary and the separate five-page Janoshik report.
+The report registry in `lib/coa-reports.ts` maps each public report URL to its
+PDF in `lab-documents/coa/`. Retatrutide has separate 10 mg and 60 mg reports.
 Documents are served from `/coa/[code]/document/[document]` using a filename
 allowlist; production tracing includes these PDFs in the server route bundle.
 
-These URLs have no links from the storefront, menus, product cards or sitemap.
+Regional product pages link sample reports by compound, labeled content and lot.
+Products with several strengths or blends have separate report assignments.
+Other reports are available by direct URL. Report URLs are omitted from the sitemap.
 Pages and PDFs send `X-Robots-Tag: noindex, nofollow, noarchive, noimageindex`;
 pages also include robots metadata. Crawling is allowed so search engines can
-read the noindex instruction. They are unlisted public links: anyone with a URL
+read the noindex instruction. Anyone with a report URL
 can open it, without a login. The existing coded COA and `/verify/reta10` routes
 retain their previous behavior.
 

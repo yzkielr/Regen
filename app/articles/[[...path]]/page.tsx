@@ -123,9 +123,8 @@ export default async function ArticlesPage(props: Props) {
   }[lang]
   const [related, catalogReadings] = await Promise.all([
     article ? relatedPublications(article) : [],
-    article && lang === 'id' ? publishedCatalogReadings() : [],
+    article ? publishedCatalogReadings(lang, { articleId: article.id }) : [],
   ])
-  const product = catalogReadings.find((reading) => reading.article.id === article?.id)
   return (
     <div lang={lang} className="article-site">
       <RegionProvider initialRegion={region}>
@@ -138,11 +137,11 @@ export default async function ArticlesPage(props: Props) {
               article={article}
               related={related}
               datePublished={article.datePublished}
-              catalogLink={product && {
-                href: regionPath('id', `/product/${product.productSlug}`),
-                label: product.productLabel,
-                introduction: product.introduction,
-              }}
+              catalogLinks={catalogReadings.map((reading) => ({
+                href: regionPath(region, `/product/${reading.product}`),
+                label: reading.label,
+                introduction: reading.introduction,
+              }))}
             />
             <script
               type="application/ld+json"

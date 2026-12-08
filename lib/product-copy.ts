@@ -1,10 +1,67 @@
 import type { Product, VariantId } from './products'
-import { getDefaultProductStrength, getProductStrengths } from './products'
-import type { Language } from './regions'
+import { catalogFamilyName, getDefaultProductStrength, getProductStrengths, getProductVariants } from './products'
+import { isRegionalVariantSelectable } from './region-pricing'
+import type { Language, Region } from './regions'
 
 type LocalizedProduct = Product & { catalogAlias?: string }
 type LocalizedProductCopy = Pick<LocalizedProduct, 'category' | 'tagline' | 'description' | 'catalogAlias'>
 type ProductTranslation = LocalizedProductCopy | ((name: string) => LocalizedProductCopy)
+
+export function catalogProductLabel(product: Product, language: Language) {
+  const alias = getProductCopy(product, language).catalogAlias
+  const name = catalogFamilyName(product)
+  return alias ? `${alias} (${name})` : name
+}
+
+export function catalogUnits(name: string) {
+  return name.replace(/(\d)\s*(mg|IU)\b/gi, '$1 $2')
+}
+
+export function selectablePackage(region: Region, key: string, requested: VariantId = 'cartridge'): VariantId {
+  const available = getProductVariants(region.id, key).filter((v) => isRegionalVariantSelectable(region.id, key, v.id))
+  return available.find((v) => v.id === requested)?.id
+    ?? available.find((v) => v.id === 'cartridge')?.id
+    ?? available[0]?.id
+    ?? 'cartridge'
+}
+
+export function getCatalogOverview(product: Product, region: Region) {
+  const language = region.language
+  const heading = catalogProductLabel(product, language)
+  const list = new Intl.ListFormat(region.locale)
+  const strengths = getProductStrengths(product)
+  const amounts = strengths.filter((s) => !s.combination).map((s) => `${s.mg} mg`)
+  const blends = list.format(strengths.filter((s) => s.combination).map((s) => catalogUnits(s.name)))
+  const sizes = list.format(amounts)
+  const fullName = product.labelContent ? product.name + ' ' + product.labelContent : catalogUnits(product.name)
+  const item = sizes ? heading + ' ' + sizes : fullName.replace(catalogFamilyName(product), heading)
+  const keys = strengths.length ? strengths.map((s) => s.priceKey) : [product.slug]
+  const formatNames = keys.flatMap((key) => getProductVariants(region.id, key)
+    .filter((v) => isRegionalVariantSelectable(region.id, key, v.id))
+    .map((v) => v.label.replace(/ Package$/, '')))
+  const formats = list.format([...new Set(formatNames)])
+  const hasCoa = product.catalogCoa || strengths.some((s) => s.catalogCoa)
+  const intro = {
+    id: `${item} untuk riset laboratorium.`,
+    ms: `${item} untuk penyelidikan makmal.`,
+    en: `${item} for laboratory research.`,
+  }[language]
+  const packages = formats && {
+    id: `Katalog Indonesia mencantumkan kemasan ${formats}.`,
+    ms: `Pilihan pakej di Malaysia merangkumi ${formats}.`,
+    en: `Local package options include ${formats}.`,
+  }[language]
+  const coaNote = hasCoa && { id: 'Lihat COA untuk lot yang tercantum.', ms: 'Lihat COA bagi lot yang disenaraikan.', en: 'View the COA for the listed sample lots.' }[language]
+  const blendNote = blends && { id: `Ada juga varian kombinasi ${blends}.`, ms: `Katalog ini turut menyenaraikan gabungan ${blends}.`, en: `The catalog also lists the ${blends} combination.` }[language]
+  const research = product.category !== 'LABORATORY RESEARCH' && getProductCopy(product, language).tagline
+  return {
+    heading,
+    name: item,
+    title: `${item.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
+    description: [intro, packages, coaNote].filter(Boolean).join(' '),
+    intro: [intro, research, packages, blendNote].filter(Boolean).join(' '),
+  }
+}
 
 function indonesianCatalogCopy(name: string, catalogAlias: string): LocalizedProductCopy {
   return {
@@ -239,6 +296,11 @@ type CatalogCopy = {
   basicPhotoNotice?: string
   recommendedHeading: string
   recommendedBody: string
+  readings: string
+  sampleReport: string
+  matchLot: string
+  openReport: string
+  missingReport: (sample: string) => string
   usps: [string, string, string, string]
   variants: Record<VariantId, { label: string; note: string; alt: string }>
   imageAlt: string
@@ -249,6 +311,11 @@ type CatalogCopy = {
 
 export const catalogCopy: Record<Language, CatalogCopy> = {
   en: {
+    readings: 'Related reading',
+    sampleReport: 'Sample COA',
+    matchLot: 'Match the compound, labeled content and lot number to your sample label.',
+    openReport: 'View the COA for this lot',
+    missingReport: (sample) => `A matching lot report for ${sample} is not listed yet.`,
     heading: 'Explore our research peptide catalog',
     intro: 'Talk to our team about your research and the catalog options for your selected region.',
     talkToTeam: 'Talk to Our Team',
@@ -284,6 +351,11 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
     },
   },
   ms: {
+    readings: 'Bacaan lanjut',
+    sampleReport: 'COA sampel',
+    matchLot: 'Padankan nama sebatian, kandungan dan nombor lot dengan label sampel anda.',
+    openReport: 'Lihat COA untuk lot ini',
+    missingReport: (sample) => `Laporan lot yang sepadan untuk ${sample} belum disenaraikan.`,
     heading: 'Kenali peptides untuk kajian anda',
     intro: 'Beritahu kami tentang kajian anda. Kami boleh bantu anda semak pilihan produk untuk region anda.',
     talkToTeam: 'Tanya Kami',
@@ -319,6 +391,11 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
     },
   },
   id: {
+    readings: 'Bacaan lanjutan',
+    sampleReport: 'COA sampel',
+    matchLot: 'Cocokkan nama senyawa, kandungan, dan nomor lot dengan label sampel Anda.',
+    openReport: 'Lihat COA batch ini',
+    missingReport: (sample) => `Laporan batch untuk ${sample} belum tercantum di katalog.`,
     heading: 'Katalog peptida riset Regen di Indonesia',
     intro: 'Bandingkan senyawa, ukuran, dan pilihan paket. Harga untuk Indonesia ditampilkan dalam rupiah.',
     talkToTeam: 'Tanya Tim Kami',

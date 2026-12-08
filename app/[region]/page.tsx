@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { SiteHeader } from '@/components/site-header'
 import { Hero } from '@/components/hero'
 import { Products } from '@/components/products'
+import { CatalogAccess } from '@/components/catalog-access'
 import { Principles } from '@/components/principles'
 import { Testimonial } from '@/components/testimonial'
 import { LabTesting } from '@/components/lab-testing'
@@ -32,7 +33,7 @@ export default async function RegionalHomePage({ params }: Props) {
       <SiteHeader forceSolid />
       <main className="flex-1">
         <Hero />
-        <Products />
+        <CatalogAccess region={region} listing><Products /></CatalogAccess>
         <Principles />
         <Testimonial />
         <LabTesting />

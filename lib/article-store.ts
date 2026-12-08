@@ -1,9 +1,12 @@
 import 'server-only'
 import { Pool } from 'pg'
+import { catalogFamilyName, getProduct, products, type Product } from './products'
+import { catalogProductLabel } from './product-copy'
 import {
   defaultSettings,
   type Article,
   type ArticleCard,
+  type ArticleLanguage,
   type ArticleRecord,
   type ArticleSettings,
   type ArticleStatus,
@@ -47,43 +50,54 @@ async function initialize() {
 }
 const cardFields = `publication - 'blocks' - 'summary' - 'description' - 'seoTitle' - 'authorAvatar'`
 
-const catalogReadings = [
-  {
-    productSlug: 'retatrutide',
-    productLabel: 'Retatrutide (Regen Reta)',
-    originalSlug: 'semaglutide-vs-retatrutide-apa-perbedaannya-untuk-weight-loss',
-  },
-  {
-    productSlug: 'retatrutide',
-    productLabel: 'Regen Reta',
-    originalSlug: 'apa-bedanya-ozempic-wegovy-mounjaro-dan-retatrutide',
-    introduction: 'Dalam katalog peptida riset Regen Longevity Lab untuk Indonesia, retatrutide tercantum dengan nama ',
-  },
-  {
-    productSlug: 'tesamorelin',
-    productLabel: 'Tesamorelin (Regen Tesa)',
-    originalSlug: 'lemak-perut-vs-lemak-bawah-kulit-apa-bedanya-dan-bagaimana-peran-tesamorelin',
-  },
+// A CMS category covers single-product stories. These editorial selections also
+// cover comparisons, historical links and the first three Reta verification guides.
+const comparisonSlug = 'apa-bedanya-ozempic-wegovy-mounjaro-dan-retatrutide'
+const featuredReadings = [
+  { slug: 'mau-beli-reta-cek-dulu-nomor-batch-dan-hasil-uji-labnya', products: ['retatrutide'] },
+  { slug: 'penjual-klaim-reta-asli-10-mg-bagaimana-kalau-isinya-cuma-6-mg', products: ['retatrutide'] },
+  { slug: 'penjual-bilang-jual-reta-asli-begini-cara-cek-klaimnya', products: ['retatrutide'] },
+  { slug: 'semaglutide-vs-retatrutide-apa-perbedaannya-untuk-weight-loss', products: ['semaglutide', 'retatrutide'] },
+  { slug: comparisonSlug, products: ['retatrutide', 'semaglutide', 'tirzepatide'] },
+  { slug: 'lemak-perut-vs-lemak-bawah-kulit-apa-bedanya-dan-bagaimana-peran-tesamorelin', products: ['tesamorelin'] },
+  { slug: 'retatrutide-cagrilintide-riset-kombinasi-penurunan-berat-badan-terkini-2026', products: ['cagrilintide', 'retatrutide'] },
+  { slug: 'semax-vs-selank-apa-perbedaannya-untuk-fokus-stres-dan-fungsi-otak', products: ['selank', 'semax'] },
+  { slug: 'cjc-1295-no-dac-ipamorelin-apa-kata-riset-tentang-otot', products: ['cjc-1295-ipamorelin'] },
 ]
 
-export async function publishedCatalogReadings(productSlug?: string) {
-  const pairs = productSlug === undefined
-    ? catalogReadings
-    : catalogReadings.filter((pair) => pair.productSlug === productSlug)
-  if (!pairs.length || !connectionString()) return []
+export async function publishedCatalogReadings(language: ArticleLanguage, filter: { product: Product } | { articleId: string }) {
+  if (!connectionString()) return []
+  const items = 'product' in filter ? [filter.product] : products
+  const refs = featuredReadings.flatMap((guide) => guide.products
+    .filter((slug) => items.some((item) => item.slug === slug))
+    .map((product) => ({ product, slug: guide.slug })))
   try {
-    // A previously published slug stays reserved when the editor renames an article.
-    const { rows } = await db().query<{ original: string; id: string; slug: string; title: string }>(
-      `SELECT requested.slug AS original, a.id, a.publication->>'slug' AS slug, a.publication->>'title' AS title
-       FROM unnest($1::text[]) AS requested(slug)
-       LEFT JOIN regen_article_paths p ON p.language='id' AND p.slug=requested.slug
-       JOIN regen_articles a ON a.language='id' AND a.publication IS NOT NULL
-         AND (a.publication->>'slug'=requested.slug OR a.id=p.id)`,
-      [pairs.map((pair) => pair.originalSlug)],
+    // Resolve editorial links through reserved slugs and the shared translation topic.
+    // Match only published records in the reader's language, in either direction.
+    const { rows } = await db().query<{ product: string; slug: string; title: string; original: string | null }>(
+      `WITH featured AS (
+         SELECT DISTINCT ON (r.product, src.topic) r.product, src.topic, r.slug AS original, r.priority
+         FROM unnest($3::text[], $4::text[]) WITH ORDINALITY r(product, slug, priority)
+         LEFT JOIN regen_article_paths p ON p.language='id' AND p.slug=r.slug
+         JOIN regen_articles src ON src.language='id' AND src.publication IS NOT NULL
+           AND (src.id=p.id OR src.publication->>'slug'=r.slug)
+         ORDER BY r.product, src.topic, r.priority
+       )
+       SELECT item.slug AS product, a.publication->>'slug' AS slug, a.publication->>'title' AS title, f.original
+       FROM unnest($5::text[], $6::text[]) item(slug, category)
+       JOIN regen_articles a ON a.language=$1 AND a.publication IS NOT NULL AND ($2::uuid IS NULL OR a.id=$2)
+       LEFT JOIN featured f ON f.topic=a.topic AND f.product=item.slug
+       WHERE f.priority IS NOT NULL OR lower(trim(a.publication->>'category')) IN (item.category, item.slug)
+       ORDER BY f.priority NULLS LAST, a.publication->>'datePublished' DESC, a.id, item.slug`,
+      [language, 'articleId' in filter ? filter.articleId : null, refs.map((r) => r.product), refs.map((r) => r.slug),
+        items.map((p) => p.slug), items.map((p) => p.slug === 'klow80' ? 'klow' : catalogFamilyName(p).toLowerCase())],
     )
-    return pairs.flatMap((pair) => {
-      const article = rows.find((row) => row.original === pair.originalSlug)
-      return article ? [{ productSlug: pair.productSlug, productLabel: pair.productLabel, introduction: pair.introduction, article }] : []
+    return rows.map((row) => {
+      const brandedIntro = language === 'id' && row.original === comparisonSlug && row.product === 'retatrutide'
+      return {
+        ...row, label: brandedIntro ? 'Regen Reta' : catalogProductLabel(getProduct(row.product)!, language),
+        introduction: brandedIntro ? 'Dalam katalog peptida riset Regen Longevity Lab untuk Indonesia, retatrutide tercantum dengan nama ' : undefined,
+      }
     })
   } catch (error) {
     // The catalog can still be served while the article database is unavailable.

@@ -14,7 +14,7 @@ import {
 import { ConsultationButton } from '@/components/consultation-button'
 import { useRegion } from '@/components/region-provider'
 import { getDefaultProductStrength, getProductStrengths, getProductVariants, type Product, type VariantId } from '@/lib/products'
-import { catalogCopy, getProductCopy } from '@/lib/product-copy'
+import { catalogCopy, catalogUnits, getCatalogOverview, getProductCopy, selectablePackage } from '@/lib/product-copy'
 import { getRegionalPriceLabel, isRegionalVariantSelectable } from '@/lib/region-pricing'
 
 const uspIcons = [FlaskConical, FileCheck2, Truck, Headset]
@@ -52,19 +52,16 @@ export function ProductDetail({ product, readings = [] }: {
   const priceKey = strength?.priceKey ?? product.slug
   const variants = getProductVariants(region.id, priceKey)
   const localized = getProductCopy(product, language, strength?.id)
-
-  function availableVariant(requested: VariantId, key: string): VariantId {
-    const available = getProductVariants(region.id, key).filter((v) => isRegionalVariantSelectable(region.id, key, v.id))
-    return available.find((v) => v.id === requested)?.id
-      ?? available.find((v) => v.id === 'cartridge')?.id
-      ?? available[0]?.id
-      ?? defaultVariant
-  }
+  const overview = getCatalogOverview(product, region)
 
   // Keep the chosen mg when changing region. A sold-out or unlisted package
   // switches to an available format; switching product restores its defaults.
-  const variant = availableVariant(sameProduct ? selection.variant : defaultVariant, priceKey)
+  const variant = selectablePackage(region, priceKey, sameProduct ? selection.variant : defaultVariant)
   const active = copy.variants[variant]
+  const sample = variant === 'nasal' ? undefined : strength ? strength.catalogCoa : product.catalogCoa
+  const selectedName = catalogUnits(localized.name) + (product.labelContent ? ' ' + product.labelContent : '')
+  const productHeading = localized.catalogAlias ? (strengths.length > 1 ? overview.heading : overview.name) : selectedName
+  const sampleLabel = strength && !strength.combination ? `${strength.mg} mg` : selectedName
 
   // Urutan thumbnail: Cartridge Package, Pen Package, Basic Package, foto produk.
   const gallery: {
@@ -113,7 +110,7 @@ export function ProductDetail({ product, readings = [] }: {
   function selectStrength(id: string) {
     const next = strengths.find((item) => item.id === id)
     if (!next) return
-    const nextVariant = availableVariant(variant, next.priceKey)
+    const nextVariant = selectablePackage(region, next.priceKey, variant)
     setSelection({
       ...currentSelection,
       strengthId: next.id,
@@ -143,6 +140,21 @@ export function ProductDetail({ product, readings = [] }: {
       variant: availableVariant?.id ?? variant,
     })
   }
+
+  const readingLinks = readings.length > 0 && (
+    <nav aria-label={copy.readings} className="mt-5 text-sm leading-relaxed">
+      <h2 className="font-semibold text-foreground">{copy.readings}</h2>
+      <ul className="mt-1 space-y-1">
+        {readings.map((reading) => (
+          <li key={reading.href}>
+            <Link href={reading.href} className="text-primary underline underline-offset-4 hover:text-accent">
+              {reading.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
 
   return (
     <section className="bg-background pt-28 pb-16 md:pt-32 md:pb-24">
@@ -210,25 +222,11 @@ export function ProductDetail({ product, readings = [] }: {
               {localized.category}
             </span>
             <h1 className="mt-2 text-balance font-display text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
-              {localized.name}
+              {productHeading}
             </h1>
             <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
-              {localized.description}
+              {strength?.combination ? localized.description : overview.intro}
             </p>
-            {readings.length > 0 && (
-              <div className="mt-4 text-sm leading-relaxed">
-                <h2 className="font-semibold text-foreground">Bacaan lanjutan</h2>
-                <ul className="mt-1 space-y-1">
-                  {readings.map((reading) => (
-                    <li key={reading.href}>
-                      <Link href={reading.href} className="text-primary underline underline-offset-4 hover:text-accent">
-                        {reading.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
 
             <div className="mt-5 flex flex-wrap items-baseline gap-2" aria-live="polite">
               <span className="font-display text-2xl font-bold text-primary sm:text-3xl">
@@ -269,6 +267,20 @@ export function ProductDetail({ product, readings = [] }: {
                 </div>
               </fieldset>
             )}
+
+            <div aria-live="polite" className="mt-4 rounded-2xl border border-primary/15 bg-secondary/60 p-4 text-sm text-primary">
+              {sample ? (
+                <>
+                  <p className="font-semibold">{copy.sampleReport} {sampleLabel} · Lot {sample.lot}</p>
+                  <p className="mt-1 leading-relaxed">{copy.matchLot}</p>
+                  <a href={sample.href} rel="nofollow" className="mt-2 inline-flex min-h-10 items-center gap-2 rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary">
+                    <FileCheck2 className="size-4" aria-hidden="true" /> {copy.openReport}
+                  </a>
+                </>
+              ) : (
+                <p>{copy.missingReport(variant === 'nasal' ? selectedName + ' · ' + active.label : selectedName)}</p>
+              )}
+            </div>
 
             {/* Variant selector */}
             <fieldset className="mt-6">
@@ -321,7 +333,7 @@ export function ProductDetail({ product, readings = [] }: {
 
             {/* USP icons row */}
             <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-border pt-6 sm:grid-cols-4">
-              {uspIcons.map((Icon, index) => (
+              {uspIcons.map((Icon, index) => (Icon !== FileCheck2 || sample) && (
                 <li
                   key={copy.usps[index]}
                   className="flex flex-col items-center gap-2 text-center sm:items-start sm:text-left"
@@ -336,6 +348,7 @@ export function ProductDetail({ product, readings = [] }: {
             <p className="mt-6 rounded-xl border border-border bg-muted/50 p-4 text-xs font-semibold leading-relaxed text-foreground">
               {copy.researchOnly}
             </p>
+            {readingLinks}
           </div>
         </div>
       </div>

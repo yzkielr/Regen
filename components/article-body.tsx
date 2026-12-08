@@ -25,6 +25,7 @@ const labels = {
     invite: 'Hubungi tim Regen untuk informasi katalog, kemasan, dan dokumen produk.',
     chat: 'Hubungi Regen via WhatsApp',
     related: 'Rekomendasi artikel',
+    catalog: 'Produk terkait di katalog Regen',
     tags: 'Topik',
     draft: 'Belum terbit',
   },
@@ -35,6 +36,7 @@ const labels = {
     invite: 'Hubungi pasukan Regen untuk maklumat katalog, pembungkusan dan dokumen produk.',
     chat: 'Hubungi Regen melalui WhatsApp',
     related: 'Baca juga',
+    catalog: 'Produk berkaitan dalam katalog Regen',
     tags: 'Topik',
     draft: 'Belum diterbitkan',
   },
@@ -45,6 +47,7 @@ const labels = {
     invite: 'Talk with our team about the catalogue, packaging, or product documentation.',
     chat: 'Contact Regen on WhatsApp',
     related: 'Read next',
+    catalog: 'Related products in the Regen catalog',
     tags: 'Topics',
     draft: 'Unpublished',
   },
@@ -55,15 +58,21 @@ export function ArticleBody({
   device,
   datePublished,
   related = [],
-  catalogLink,
+  catalogLinks = [],
 }: {
   article: Article
   device?: CoverDevice
   datePublished?: string
   related?: ArticleCard[]
-  catalogLink?: { href: string; label: string; introduction?: string }
+  catalogLinks?: { href: string; label: string; introduction?: string }[]
 }) {
   const c = labels[article.language]
+  const linkedPaths = new Set(article.blocks.flatMap((block) => {
+    if (block.type !== 'link' || !safeUrl(block.url)) return []
+    const url = new URL(block.url)
+    return url.hostname.replace(/^www\./, '') === siteDomain ? [url.pathname.replace(/\/$/, '')] : []
+  }))
+  const remainingLinks = catalogLinks.filter((link) => !linkedPaths.has(link.href))
   const tags = Array.from(
     new Set(
       (article.tags ?? '')
@@ -197,10 +206,14 @@ export function ArticleBody({
                 return <p key={index}>{block.text}</p>
             }
           })}
-          {catalogLink && (
-            <nav aria-label="Katalog riset terkait" className="mt-6 border-t border-border pt-4">
-              {catalogLink.introduction ?? 'Lihat '}
-              <a href={catalogLink.href}>{catalogLink.introduction ? catalogLink.label : catalogLink.label + ' dalam katalog riset'}</a>.
+          {remainingLinks.length > 0 && (
+            <nav aria-label={c.catalog} className="mt-6 border-t border-border pt-4">
+              <strong>{c.catalog}</strong>
+              <ul>
+                {remainingLinks.map((link) => (
+                  <li key={link.href}>{link.introduction}<a href={link.href}>{link.label}</a>{link.introduction && '.'}</li>
+                ))}
+              </ul>
             </nav>
           )}
           {tags.length > 0 && (

@@ -5,6 +5,9 @@ import { regionAlternates } from '@/lib/region-metadata'
 import { SITE_URL } from '@/lib/site-seo'
 import { EDITOR_PATH } from '@/lib/editorial-profile'
 
+// Date of the catalog-wide title, page content and access update.
+const catalogUpdatedOn = '2026-12-08'
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (path: string) => new URL(path, SITE_URL).href
   const languages = (path = '') => Object.fromEntries(
@@ -21,7 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: absolute(regionPath(region.id, '/about')), alternates: { languages: languages('/about') } },
       ...products.map((product) => {
         const path = `/product/${product.slug}`
-        return { url: absolute(regionPath(region.id, path)), alternates: { languages: languages(path) } }
+        return { url: absolute(regionPath(region.id, path)), lastModified: catalogUpdatedOn, alternates: { languages: languages(path) } }
       }),
     ]),
   ]
