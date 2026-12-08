@@ -27,6 +27,7 @@ export function selectablePackage(region: Region, key: string, requested: Varian
 
 export function getCatalogOverview(product: Product, region: Region) {
   const language = region.language
+  const localized = getProductCopy(product, language)
   const heading = catalogProductLabel(product, language)
   const list = new Intl.ListFormat(region.locale)
   const strengths = getProductStrengths(product)
@@ -35,6 +36,10 @@ export function getCatalogOverview(product: Product, region: Region) {
   const sizes = list.format(amounts)
   const fullName = product.labelContent ? product.name + ' ' + product.labelContent : catalogUnits(product.name)
   const item = sizes ? heading + ' ' + sizes : fullName.replace(catalogFamilyName(product), heading)
+  const titleItem = region.id === 'id' && localized.catalogAlias
+    ? item.replace(heading, localized.catalogAlias)
+    : item
+  const titlePrefix = region.id === 'id' ? 'Jual ' : ''
   const keys = strengths.length ? strengths.map((s) => s.priceKey) : [product.slug]
   const formatNames = keys.flatMap((key) => getProductVariants(region.id, key)
     .filter((v) => isRegionalVariantSelectable(region.id, key, v.id))
@@ -53,11 +58,11 @@ export function getCatalogOverview(product: Product, region: Region) {
   }[language]
   const coaNote = hasCoa && { id: 'Lihat COA untuk lot yang tercantum.', ms: 'Lihat COA bagi lot yang disenaraikan.', en: 'View the COA for the listed sample lots.' }[language]
   const blendNote = blends && { id: `Ada juga varian kombinasi ${blends}.`, ms: `Katalog ini turut menyenaraikan gabungan ${blends}.`, en: `The catalog also lists the ${blends} combination.` }[language]
-  const research = product.category !== 'LABORATORY RESEARCH' && getProductCopy(product, language).tagline
+  const research = product.category !== 'LABORATORY RESEARCH' && localized.tagline
   return {
     heading,
     name: item,
-    title: `${item.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
+    title: `${titlePrefix}${titleItem.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
     description: [intro, packages, coaNote].filter(Boolean).join(' '),
     intro: [intro, research, packages, blendNote].filter(Boolean).join(' '),
   }
