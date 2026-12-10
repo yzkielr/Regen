@@ -10,7 +10,7 @@ import { EDITOR_NAME, EDITOR_PATH } from '@/lib/editorial-profile'
 import { getRegion, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
 import { CONTACT_EMAIL } from '@/lib/support-copy'
-import { regionalIdentity, SITE_NAME, SITE_SOCIAL_PROFILES, SITE_URL, TOKOPEDIA_STORE_URL } from '@/lib/site-seo'
+import { regionalIdentity, SITE_NAME, SITE_SHORT_NAME, SITE_SOCIAL_PROFILES, SITE_URL, TOKOPEDIA_STORE_URL } from '@/lib/site-seo'
 
 type Props = { params: Promise<{ region: string }> }
 const textLink = 'font-medium text-primary underline underline-offset-4 hover:decoration-primary/60'
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: copy.description,
     alternates: regionAlternates(region, '/about'),
     openGraph: {
-      title, description: copy.description, siteName: SITE_NAME, type: 'website',
+      title, description: copy.description, siteName: SITE_SHORT_NAME, type: 'website',
       url: regionPath(region.id, '/about'), locale: region.locale.replace('-', '_'),
     },
   }

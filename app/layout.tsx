@@ -6,7 +6,7 @@ import { SmoothScroll } from '@/components/smooth-scroll'
 import { ConsultationProvider } from '@/components/consultation-modal'
 import { RegionProvider } from '@/components/region-provider'
 import { DEFAULT_REGION, REGION_HEADER, getRegion } from '@/lib/regions'
-import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/site-seo'
+import { SITE_URL, SITE_NAME, SITE_SHORT_NAME, SITE_TITLE, SITE_DESCRIPTION } from '@/lib/site-seo'
 import './globals.css'
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    siteName: SITE_NAME,
+    siteName: SITE_SHORT_NAME,
     type: 'website',
   },
 }

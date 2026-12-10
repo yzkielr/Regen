@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { DEFAULT_REGION, REGIONS, regionPath, type Region } from '@/lib/regions'
-import { regionalHomeTitle, SITE_NAME } from '@/lib/site-seo'
+import { regionalHomeTitle, SITE_SHORT_NAME } from '@/lib/site-seo'
 
 const descriptions = {
   en: 'Explore research peptides, product information and regional support from Regen Longevity Lab, with prices in your local currency.',
@@ -26,6 +26,6 @@ export function regionMetadata(region: Region): Metadata {
   return {
     title, description,
     alternates: regionAlternates(region),
-    openGraph: { title, description, siteName: SITE_NAME, type: 'website', url: regionPath(region.id), locale: region.locale.replace('-', '_') },
+    openGraph: { title, description, siteName: SITE_SHORT_NAME, type: 'website', url: regionPath(region.id), locale: region.locale.replace('-', '_') },
   }
 }

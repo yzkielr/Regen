@@ -9,12 +9,12 @@ import { LabTesting } from '@/components/lab-testing'
 import { Reviews } from '@/components/reviews'
 import { RecommendedProducts } from '@/components/recommended-products'
 import { Faq } from '@/components/faq'
-import { getProduct } from '@/lib/products'
+import { getProduct, getProductStrengths } from '@/lib/products'
 import { catalogCopy, catalogUnits, getCatalogOverview, selectablePackage } from '@/lib/product-copy'
 import { getRegionalPriceAmount, getRegionalPriceStatus } from '@/lib/region-pricing'
 import { getRegion, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
-import { SITE_NAME, SITE_URL } from '@/lib/site-seo'
+import { SITE_NAME, SITE_SHORT_NAME, SITE_URL } from '@/lib/site-seo'
 import { articlePath } from '@/lib/articles'
 import { publishedCatalogReadings } from '@/lib/article-store'
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title, description,
     alternates: regionAlternates(region, `/product/${slug}`),
-    openGraph: { title, description, siteName: SITE_NAME, type: 'website', url: regionPath(region.id, `/product/${slug}`), locale: region.locale.replace('-', '_'), images: [product.image] },
+    openGraph: { title, description, siteName: SITE_SHORT_NAME, type: 'website', url: regionPath(region.id, `/product/${slug}`), locale: region.locale.replace('-', '_'), images: [product.image] },
   }
 }
 
@@ -75,6 +75,19 @@ export default async function RegionalProductPage({ params }: Props) {
                 <li>Pilih varian di katalog dan buka laporan ujinya. Cocokkan nama sampel, jumlah yang tertera pada label, dan nomor lot. Bedakan jumlah pada label dari jumlah yang diukur oleh laboratorium.</li>
                 <li>Jika kode berbeda atau laporan belum tercantum, minta dokumen untuk lot pada kemasan. Hasil pada COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum membuktikan keaslian setiap kemasan.</li>
               </ol>
+              <h3 className="mt-6 text-lg font-semibold text-foreground">Laporan yang tersedia per varian Reta</h3>
+              <dl className="mt-2 divide-y divide-border">
+                {getProductStrengths(product).map(({ id, name, catalogCoa }) => (
+                  <div key={id} className="grid gap-1 py-3 sm:grid-cols-2">
+                    <dt className="font-medium">{catalogUnits(name)}</dt>
+                    <dd>{catalogCoa ? (
+                      <a href={catalogCoa.href} rel="nofollow" className="text-primary underline underline-offset-4">
+                        Lot {catalogCoa.lot}{catalogCoa.laboratory && ` · ${catalogCoa.laboratory}`}
+                      </a>
+                    ) : 'Belum ada laporan untuk varian ini di katalog.'}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           ) : (
             <>

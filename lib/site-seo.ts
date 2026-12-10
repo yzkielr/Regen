@@ -6,7 +6,7 @@ export const SITE_NAME = 'Regen Longevity Lab'
 export const SITE_SHORT_NAME = 'Regen'
 export const TOKOPEDIA_STORE_URL = 'https://www.tokopedia.com/regen-longevity'
 const brandAliases = [SITE_SHORT_NAME, 'Regen Longevity']
-export const SITE_TITLE = `${SITE_NAME} | Research Peptides`
+export const SITE_TITLE = `${SITE_SHORT_NAME} | Official Research Peptide Catalog`
 export const SITE_DESCRIPTION = `Explore the official ${SITE_SHORT_NAME} research peptide catalog from ${SITE_NAME}. Find product information, regional pricing and support.`
 
 // Official profiles supplied by the site owner.
@@ -25,8 +25,8 @@ export const SITE_IDENTITY = {
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       url: `${SITE_URL}/`,
-      name: SITE_NAME,
-      alternateName: brandAliases,
+      name: SITE_SHORT_NAME,
+      alternateName: [SITE_NAME, 'Regen Longevity'],
       publisher: { '@id': `${SITE_URL}/#organization` },
     },
     {

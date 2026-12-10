@@ -56,7 +56,9 @@ export function getCatalogOverview(product: Product, region: Region) {
     ms: `Pilihan pakej di Malaysia merangkumi ${formats}.`,
     en: `Local package options include ${formats}.`,
   }[language]
-  const coaNote = hasCoa && { id: 'Lihat COA untuk lot yang tercantum.', ms: 'Lihat COA bagi lot yang disenaraikan.', en: 'View the COA for the listed sample lots.' }[language]
+  const coaNote = language === 'id'
+    ? (hasCoa ? 'Cek nomor lot dan COA sampel di katalog resmi Regen.' : 'Konfirmasikan nomor lot dan dokumen sampel ke Regen.')
+    : hasCoa && { ms: 'Lihat COA bagi lot yang disenaraikan.', en: 'View the COA for the listed sample lots.' }[language]
   const blendNote = blends && { id: `Ada juga varian kombinasi ${blends}.`, ms: `Katalog ini turut menyenaraikan gabungan ${blends}.`, en: `The catalog also lists the ${blends} combination.` }[language]
   const research = product.category !== 'LABORATORY RESEARCH' && localized.tagline
   return {
@@ -398,8 +400,8 @@ export const catalogCopy: Record<Language, CatalogCopy> = {
   id: {
     readings: 'Bacaan lanjutan',
     sampleReport: 'COA sampel',
-    matchLot: 'Cocokkan nama senyawa, kandungan, dan nomor lot dengan label sampel Anda.',
-    openReport: 'Lihat COA batch ini',
+    matchLot: 'Cocokkan nama senyawa, jumlah pada label, dan nomor lot dengan laporan. Hasil uji berlaku untuk sampel yang tercantum di laporan.',
+    openReport: 'Lihat laporan uji lot ini',
     missingReport: (sample) => `Laporan batch untuk ${sample} belum tercantum di katalog.`,
     heading: 'Katalog peptida riset Regen di Indonesia',
     intro: 'Bandingkan senyawa, ukuran, dan pilihan paket. Harga untuk Indonesia ditampilkan dalam rupiah.',

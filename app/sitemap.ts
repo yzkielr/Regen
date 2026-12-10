@@ -7,7 +7,7 @@ import { EDITOR_PATH } from '@/lib/editorial-profile'
 
 // Date of the catalog-wide title, page content and access update.
 const catalogUpdatedOn = '2026-12-08'
-const indonesiaCatalogUpdatedAt = '2026-12-08T06:29:12Z'
+const indonesiaCatalogUpdatedAt = '2026-12-10'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (path: string) => new URL(path, SITE_URL).href
@@ -18,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Public catalog and brand profile pages belong here. COAs, QR verification, admin pages
   // and the draft privacy policy must stay out of search discovery.
   return [
-    { url: absolute('/'), alternates: { languages: languages() } },
+    { url: absolute('/'), lastModified: '2026-12-10', alternates: { languages: languages() } },
     { url: absolute(EDITOR_PATH), alternates: { languages: { 'id-ID': absolute(EDITOR_PATH) } } },
     ...REGIONS.flatMap((region) => [
       { url: absolute(regionPath(region.id)), alternates: { languages: languages() } },

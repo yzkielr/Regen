@@ -69,6 +69,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     alternates: { canonical, languages: Object.fromEntries(translations) },
     openGraph: {
       type: article ? 'article' : 'website',
+      siteName: SITE_SHORT_NAME,
       title,
       description,
       url: canonical,

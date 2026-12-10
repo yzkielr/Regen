@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { ConsultationButton } from '@/components/consultation-button'
 import { useRegion } from '@/components/region-provider'
-import { getDefaultProductStrength, getProductStrengths, getProductVariants, type Product, type VariantId } from '@/lib/products'
+import { catalogFamilyName, getDefaultProductStrength, getProductStrengths, getProductVariants, type Product, type VariantId } from '@/lib/products'
 import { catalogCopy, catalogUnits, getCatalogOverview, getProductCopy, selectablePackage } from '@/lib/product-copy'
 import { getRegionalPriceLabel, isRegionalVariantSelectable } from '@/lib/region-pricing'
 
@@ -61,7 +61,7 @@ export function ProductDetail({ product, readings = [] }: {
   const sample = variant === 'nasal' ? undefined : strength ? strength.catalogCoa : product.catalogCoa
   const selectedName = catalogUnits(localized.name) + (product.labelContent ? ' ' + product.labelContent : '')
   const productHeading = localized.catalogAlias ? (strengths.length > 1 ? overview.heading : overview.name) : selectedName
-  const showRetaVerification = region.id === 'id' && product.slug === 'retatrutide'
+  const verificationName = strength?.combination ? selectedName : localized.catalogAlias ?? catalogFamilyName(product)
   const sampleLabel = strength && !strength.combination ? `${strength.mg} mg` : selectedName
 
   // Urutan thumbnail: Cartridge Package, Pen Package, Basic Package, foto produk.
@@ -270,14 +270,23 @@ export function ProductDetail({ product, readings = [] }: {
             )}
 
             <div aria-live="polite" className="mt-4 rounded-2xl border border-primary/15 bg-secondary/60 p-4 text-sm text-primary">
-              {showRetaVerification && <h2 className="mb-2 font-display text-lg font-semibold">Bagaimana cara mengecek keaslian Regen Reta?</h2>}
+              {region.id === 'id' && (
+                <>
+                  <h2 className="mb-2 font-display text-lg font-semibold">Bagaimana cara mengecek apakah {verificationName} asli?</h2>
+                  <p className="mb-3 leading-relaxed">
+                    Minta foto label yang memperlihatkan nomor lot. Jika ada kartu keaslian, pindai kode QR pada kartu itu.
+                    Untuk mengonfirmasi asal kemasan, kirim nomor lot dan foto label melalui{' '}
+                    <Link href={href('/about') + '#official-regen-contact'} className="font-semibold underline underline-offset-4">kontak resmi Regen</Link>.
+                  </p>
+                </>
+              )}
               {sample ? (
                 <>
                   <p className="font-semibold">{copy.sampleReport} {sampleLabel} · Lot {sample.lot}</p>
-                  {showRetaVerification && sample.laboratory && <p>Laboratorium penguji: {sample.laboratory}</p>}
+                  {region.id === 'id' && sample.laboratory && <p>Laboratorium penguji: {sample.laboratory}</p>}
                   <p className="mt-1 leading-relaxed">{copy.matchLot}</p>
                   <a href={sample.href} rel="nofollow" className="mt-2 inline-flex min-h-10 items-center gap-2 rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary">
-                    <FileCheck2 className="size-4" aria-hidden="true" /> {showRetaVerification ? 'Lihat laporan uji lot ini' : copy.openReport}
+                    <FileCheck2 className="size-4" aria-hidden="true" /> {copy.openReport}
                   </a>
                 </>
               ) : (

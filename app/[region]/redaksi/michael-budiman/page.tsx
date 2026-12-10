@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { publishedByAuthor } from '@/lib/article-store'
 import { articlePath } from '@/lib/articles'
 import { EDITOR_BIO, EDITOR_NAME, EDITOR_PATH, editorPerson } from '@/lib/editorial-profile'
-import { SITE_NAME, SITE_URL } from '@/lib/site-seo'
+import { SITE_NAME, SITE_SHORT_NAME, SITE_URL } from '@/lib/site-seo'
 
 export const dynamic = 'force-dynamic'
 const title = `${EDITOR_NAME}, Redaktur ${SITE_NAME}`
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description: EDITOR_BIO,
   alternates: { canonical: EDITOR_PATH, languages: { 'id-ID': EDITOR_PATH } },
-  openGraph: { type: 'profile', title, description: EDITOR_BIO, url, siteName: SITE_NAME, locale: 'id_ID', firstName: 'Michael', lastName: 'Budiman' },
+  openGraph: { type: 'profile', title, description: EDITOR_BIO, url, siteName: SITE_SHORT_NAME, locale: 'id_ID', firstName: 'Michael', lastName: 'Budiman' },
 }
 
 export default async function EditorialProfile({ params }: { params: Promise<{ region: string }> }) {
