@@ -61,6 +61,7 @@ export function ProductDetail({ product, readings = [] }: {
   const sample = variant === 'nasal' ? undefined : strength ? strength.catalogCoa : product.catalogCoa
   const selectedName = catalogUnits(localized.name) + (product.labelContent ? ' ' + product.labelContent : '')
   const productHeading = localized.catalogAlias ? (strengths.length > 1 ? overview.heading : overview.name) : selectedName
+  const showRetaVerification = region.id === 'id' && product.slug === 'retatrutide'
   const sampleLabel = strength && !strength.combination ? `${strength.mg} mg` : selectedName
 
   // Urutan thumbnail: Cartridge Package, Pen Package, Basic Package, foto produk.
@@ -269,12 +270,14 @@ export function ProductDetail({ product, readings = [] }: {
             )}
 
             <div aria-live="polite" className="mt-4 rounded-2xl border border-primary/15 bg-secondary/60 p-4 text-sm text-primary">
+              {showRetaVerification && <h2 className="mb-2 font-display text-lg font-semibold">Bagaimana cara mengecek keaslian Regen Reta?</h2>}
               {sample ? (
                 <>
                   <p className="font-semibold">{copy.sampleReport} {sampleLabel} · Lot {sample.lot}</p>
+                  {showRetaVerification && sample.laboratory && <p>Laboratorium penguji: {sample.laboratory}</p>}
                   <p className="mt-1 leading-relaxed">{copy.matchLot}</p>
                   <a href={sample.href} rel="nofollow" className="mt-2 inline-flex min-h-10 items-center gap-2 rounded-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary">
-                    <FileCheck2 className="size-4" aria-hidden="true" /> {copy.openReport}
+                    <FileCheck2 className="size-4" aria-hidden="true" /> {showRetaVerification ? 'Lihat laporan uji lot ini' : copy.openReport}
                   </a>
                 </>
               ) : (

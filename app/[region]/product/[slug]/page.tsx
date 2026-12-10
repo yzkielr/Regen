@@ -67,8 +67,21 @@ export default async function RegionalProductPage({ params }: Props) {
             readings={readings.map((reading) => ({ href: articlePath(region.language, reading.slug), title: reading.title }))}
           />
           <Formats />
-          <LabTesting />
-          <Reviews />
+          {region.id === 'id' && product.slug === 'retatrutide' ? (
+            <section id="kualitas" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+              <h2 className="font-display text-3xl font-bold text-primary">Cara mencocokkan label Reta dengan laporan uji</h2>
+              <ol className="mt-5 list-decimal space-y-3 pl-5 leading-relaxed">
+                <li>Cari tulisan “Lot” atau “Batch” pada label kemasan, lalu catat kodenya persis seperti yang tercetak.</li>
+                <li>Pilih varian di katalog dan buka laporan ujinya. Cocokkan nama sampel, jumlah yang tertera pada label, dan nomor lot. Bedakan jumlah pada label dari jumlah yang diukur oleh laboratorium.</li>
+                <li>Jika kode berbeda atau laporan belum tercantum, minta dokumen untuk lot pada kemasan. Hasil pada COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum membuktikan keaslian setiap kemasan.</li>
+              </ol>
+            </section>
+          ) : (
+            <>
+              <LabTesting />
+              <Reviews />
+            </>
+          )}
           <RecommendedProducts currentSlug={product.slug} />
           <Faq />
         </CatalogAccess>

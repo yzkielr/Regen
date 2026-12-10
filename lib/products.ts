@@ -62,6 +62,7 @@ export interface Product {
 }
 
 interface CatalogCoa {
+  laboratory?: string
   lot: string
   href: string
 }
@@ -91,9 +92,9 @@ const PRODUCT_STRENGTHS: Readonly<Record<string, readonly ProductStrength[]>> = 
     { id: '40mg', mg: 40, name: 'MOTS-C 40mg', priceKey: 'mots-c-40mg' },
   ],
   retatrutide: [
-    { id: '10mg', mg: 10, name: 'Retatrutide 10mg', priceKey: 'retatrutide', catalogCoa: { lot: '01.17', href: '/coa/retatrutide-10mg' } },
+    { id: '10mg', mg: 10, name: 'Retatrutide 10mg', priceKey: 'retatrutide', catalogCoa: { lot: '01.17', laboratory: 'Vanguard Laboratory', href: '/coa/retatrutide-10mg' } },
     { id: '20mg', mg: 20, name: 'Retatrutide 20mg', priceKey: 'retatrutide-20mg' },
-    { id: '60mg', mg: 60, name: 'Retatrutide 60mg', priceKey: 'retatrutide-60mg', catalogCoa: { lot: 'LREGENRT03', href: '/coa/retatrutide-60mg' } },
+    { id: '60mg', mg: 60, name: 'Retatrutide 60mg', priceKey: 'retatrutide-60mg', catalogCoa: { lot: 'LREGENRT03', laboratory: 'Janoshik', href: '/coa/retatrutide-60mg' } },
     { id: 'cagri', mg: 10, label: 'Reta + Cagri 10 mg + 1.5 mg', name: 'Retatrutide + Cagrilintide 10mg + 1.5mg', priceKey: 'retatrutide-cagrilintide', combination: true, image: '/products/cartridge-package.jpeg' },
   ],
   tesamorelin: [
