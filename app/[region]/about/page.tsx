@@ -10,7 +10,7 @@ import { EDITOR_NAME, EDITOR_PATH } from '@/lib/editorial-profile'
 import { getRegion, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
 import { CONTACT_EMAIL } from '@/lib/support-copy'
-import { regionalIdentity, SITE_NAME, SITE_SHORT_NAME, SITE_SOCIAL_PROFILES, SITE_URL, TOKOPEDIA_STORE_URL } from '@/lib/site-seo'
+import { regionalIdentity, SITE_NAME, SITE_SHORT_NAME, SITE_SOCIAL_PROFILES, SITE_URL, TOKOPEDIA_STORES } from '@/lib/site-seo'
 
 type Props = { params: Promise<{ region: string }> }
 const textLink = 'font-medium text-primary underline underline-offset-4 hover:decoration-primary/60'
@@ -108,11 +108,13 @@ export default async function AboutRegenPage({ params }: Props) {
               <div><dt className="text-muted-foreground">{copy.emailLabel}</dt><dd className="mt-1 flex items-start gap-2"><Mail className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" /><a href={`mailto:${CONTACT_EMAIL}`} className="break-all font-medium text-primary underline decoration-primary/25 underline-offset-4 hover:decoration-primary">{CONTACT_EMAIL}</a></dd></div>
               {region.id === 'id' && (
                 <div>
-                  <dt className="text-muted-foreground">Toko resmi</dt>
-                  <dd className="mt-1">
-                    <a href={TOKOPEDIA_STORE_URL} className="font-medium text-primary underline decoration-primary/25 underline-offset-4 hover:decoration-primary">
-                      Regen Longevity di Tokopedia (Tokped)
-                    </a>
+                  <dt className="text-muted-foreground">Toko Regen di Tokopedia (Tokped)</dt>
+                  <dd className="mt-1 space-y-1">
+                    {TOKOPEDIA_STORES.map((store) => (
+                      <div key={store.url}>
+                        <a href={store.url} className={textLink}>{store.name} di Tokopedia</a>
+                      </div>
+                    ))}
                   </dd>
                 </div>
               )}

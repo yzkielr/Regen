@@ -4,7 +4,10 @@ import { CONTACT_EMAIL } from './support-copy'
 export const SITE_URL = 'https://www.regenlongevitylab.com'
 export const SITE_NAME = 'Regen Longevity Lab'
 export const SITE_SHORT_NAME = 'Regen'
-export const TOKOPEDIA_STORE_URL = 'https://www.tokopedia.com/regen-longevity'
+export const TOKOPEDIA_STORES = [
+  { name: 'Regen Longevity', url: 'https://www.tokopedia.com/regen-longevity' },
+  { name: 'Regen Tides', url: 'https://www.tokopedia.com/regen-tides' },
+] as const
 const brandAliases = [SITE_SHORT_NAME, 'Regen Longevity']
 export const SITE_TITLE = `${SITE_SHORT_NAME} | Official Research Peptide Catalog`
 export const SITE_DESCRIPTION = `Explore the official ${SITE_SHORT_NAME} research peptide catalog from ${SITE_NAME}. Find product information, regional pricing and support.`
@@ -38,7 +41,10 @@ export const SITE_IDENTITY = {
       description: 'Regen Longevity Lab provides a regional research peptide catalog, product information and customer support.',
       email: CONTACT_EMAIL,
       logo: `${SITE_URL}/brand/regen-logo-green.png`,
-      sameAs: [...SITE_SOCIAL_PROFILES.map((profile) => profile.url), TOKOPEDIA_STORE_URL],
+      sameAs: [
+        ...SITE_SOCIAL_PROFILES.map((profile) => profile.url),
+        ...TOKOPEDIA_STORES.map((store) => store.url),
+      ],
     },
   ],
 }
