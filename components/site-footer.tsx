@@ -71,7 +71,7 @@ export function SiteFooter() {
             </h3>
             <ul className="mt-4 flex flex-col gap-2 text-sm text-primary-foreground/80">
               <li>
-                <a href={href('#katalog')} className="hover:text-accent">
+                <a href={href('/catalog')} className="hover:text-accent">
                   {copy.catalog}
                 </a>
               </li>

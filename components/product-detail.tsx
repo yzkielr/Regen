@@ -161,7 +161,7 @@ export function ProductDetail({ product, readings = [] }: {
     <section className="bg-background pt-28 pb-16 md:pt-32 md:pb-24">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <Link
-          href={href('#katalog')}
+          href={href('/catalog')}
           className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />

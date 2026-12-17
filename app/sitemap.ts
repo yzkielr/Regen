@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...REGIONS.flatMap((region) => [
       { url: absolute(regionPath(region.id)), alternates: { languages: languages() } },
       { url: absolute(regionPath(region.id, '/about')), alternates: { languages: languages('/about') } },
+      { url: absolute(regionPath(region.id, '/catalog')), alternates: { languages: languages('/catalog') } },
       ...products.map((product) => {
         const path = `/product/${product.slug}`
         const lastModified = region.id === 'id' ? indonesiaCatalogUpdatedAt : catalogUpdatedOn

@@ -23,6 +23,7 @@ export function SiteHeader({ forceSolid = false }: { forceSolid?: boolean }) {
   const text = copy[language]
   const navLinks = [
     { label: text.home, href: href() },
+    { label: language === 'en' ? 'Catalog' : 'Katalog', href: href('/catalog') },
     { label: text.quality, href: href('#kualitas') },
     { label: text.reviews, href: href('#ulasan') },
     { label: text.faq, href: href('#faq') },
@@ -80,7 +81,7 @@ export function SiteHeader({ forceSolid = false }: { forceSolid?: boolean }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <RegionSwitcher variant="light" />
           <Button
-            render={<Link href={href('#katalog')} />}
+            render={<Link href={href('/catalog')} />}
             className="hidden bg-accent text-accent-foreground hover:bg-accent/90 lg:inline-flex"
           >
             {text.catalog}
@@ -116,7 +117,7 @@ export function SiteHeader({ forceSolid = false }: { forceSolid?: boolean }) {
               </Link>
             ))}
             <Button
-              render={<Link href={href('#katalog')} />}
+              render={<Link href={href('/catalog')} />}
               onClick={() => setOpen(false)}
               className="my-3 bg-accent text-accent-foreground hover:bg-accent/90"
             >

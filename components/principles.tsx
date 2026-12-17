@@ -6,7 +6,7 @@ import { useRegion } from '@/components/region-provider'
 import { homeCopy } from '@/lib/home-copy'
 
 export function Principles() {
-  const { language } = useRegion()
+  const { language, href } = useRegion()
   const copy = homeCopy[language]
 
   return (
@@ -36,7 +36,7 @@ export function Principles() {
 
         <div className="mt-12">
           <Button
-            render={<a href="#katalog" />}
+            render={<a href={href('/catalog')} />}
             size="lg"
             className="bg-accent text-accent-foreground hover:bg-accent/90"
           >

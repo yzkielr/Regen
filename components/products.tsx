@@ -29,7 +29,7 @@ export function Products() {
               {language === 'id' && (
                 <>
                   {' '}Untuk harga dalam euro, buka{' '}
-                  <a href="/eu#katalog" className="font-medium text-primary underline underline-offset-4">
+                  <a href="/eu/catalog" className="font-medium text-primary underline underline-offset-4">
                     katalog peptida Regen untuk Uni Eropa
                   </a>.
                 </>

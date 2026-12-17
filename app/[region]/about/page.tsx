@@ -79,7 +79,7 @@ export default async function AboutRegenPage({ params }: Props) {
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{copy.eyebrow} · {region.nativeName}</p>
           <h1 className="mt-4 text-balance font-display text-4xl font-semibold leading-tight tracking-tight text-primary sm:text-5xl">{copy.title}</h1>
           <p className="mt-6 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">{copy.introduction}</p>
-          <Link href={regionPath(region.id, '#katalog')} className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+          <Link href={regionPath(region.id, '/catalog')} className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
             {copy.catalogLink}<ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>
         </header>

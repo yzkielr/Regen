@@ -24,7 +24,7 @@ const item: Variants = {
 }
 
 export function Hero() {
-  const { region, language } = useRegion()
+  const { region, language, href } = useRegion()
   const copy = homeCopy[language]
 
   return (
@@ -92,7 +92,7 @@ export function Hero() {
 
               <motion.div variants={item} className="pt-2 w-full sm:w-auto">
                 <Button
-                  render={<a href="#katalog" />}
+                  render={<a href={href('/catalog')} />}
                   size="lg"
                   className="w-full sm:w-auto bg-accent text-accent-foreground hover:bg-accent/90 rounded-full px-8 shadow-xl shadow-accent/25 flex items-center justify-center gap-2 font-semibold"
                 >
