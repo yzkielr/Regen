@@ -278,6 +278,13 @@ export function ProductDetail({ product, readings = [] }: {
                     Untuk mengonfirmasi asal kemasan, kirim nomor lot dan foto label melalui{' '}
                     <Link href={href('/about') + '#official-regen-contact'} className="font-semibold underline underline-offset-4">kontak resmi Regen</Link>.
                   </p>
+                  {product.slug === 'cagrilintide' && (
+                    <p className="mb-3 leading-relaxed">
+                      Jika ada laporan uji Cagrilintide (COA), cocokkan nama sampel, jumlah isi yang tercantum,
+                      dan nomor lot pada laporan dengan label kemasan. COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja
+                      belum cukup untuk memastikan keaslian setiap kemasan.
+                    </p>
+                  )}
                 </>
               )}
               {sample ? (

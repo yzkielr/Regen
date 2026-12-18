@@ -8,6 +8,7 @@ import { EDITOR_PATH } from '@/lib/editorial-profile'
 // Date of the catalog-wide title, page content and access update.
 const catalogUpdatedOn = '2026-12-08'
 const indonesiaCatalogUpdatedAt = '2026-12-10'
+const indonesiaCagriUpdatedAt = '2026-12-18'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (path: string) => new URL(path, SITE_URL).href
@@ -26,7 +27,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: absolute(regionPath(region.id, '/catalog')), alternates: { languages: languages('/catalog') } },
       ...products.map((product) => {
         const path = `/product/${product.slug}`
-        const lastModified = region.id === 'id' ? indonesiaCatalogUpdatedAt : catalogUpdatedOn
+        const lastModified = region.id === 'id'
+          ? (product.slug === 'cagrilintide' ? indonesiaCagriUpdatedAt : indonesiaCatalogUpdatedAt)
+          : catalogUpdatedOn
         return { url: absolute(regionPath(region.id, path)), lastModified, alternates: { languages: languages(path) } }
       }),
     ]),

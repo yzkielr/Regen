@@ -36,7 +36,7 @@ export function getCatalogOverview(product: Product, region: Region) {
   const sizes = list.format(amounts)
   const fullName = product.labelContent ? product.name + ' ' + product.labelContent : catalogUnits(product.name)
   const item = sizes ? heading + ' ' + sizes : fullName.replace(catalogFamilyName(product), heading)
-  const titleItem = region.id === 'id' && localized.catalogAlias
+  const titleItem = region.id === 'id' && localized.catalogAlias && product.slug !== 'cagrilintide'
     ? item.replace(heading, localized.catalogAlias)
     : item
   const titlePrefix = region.id === 'id' ? 'Jual ' : ''

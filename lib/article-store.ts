@@ -61,6 +61,7 @@ const featuredReadings = [
   { slug: comparisonSlug, products: ['retatrutide', 'semaglutide', 'tirzepatide'] },
   { slug: 'lemak-perut-vs-lemak-bawah-kulit-apa-bedanya-dan-bagaimana-peran-tesamorelin', products: ['tesamorelin'] },
   { slug: 'retatrutide-cagrilintide-riset-kombinasi-penurunan-berat-badan-terkini-2026', products: ['cagrilintide', 'retatrutide'] },
+  { slug: 'perbedaan-retatrutide-dan-cagrilintide', products: ['cagrilintide'] },
   { slug: 'semax-vs-selank-apa-perbedaannya-untuk-fokus-stres-dan-fungsi-otak', products: ['selank', 'semax'] },
   { slug: 'cjc-1295-no-dac-ipamorelin-apa-kata-riset-tentang-otot', products: ['cjc-1295-ipamorelin'] },
 ]
