@@ -362,7 +362,7 @@ export const SUPPORT_COPY: Record<Language, SupportCopy> = {
   },
 }
 
-export const CONSULTATION_WHATSAPP_NUMBER = '6285287834725'
+export const CONSULTATION_WHATSAPP_NUMBER = '6287748841387'
 
 export function buildConsultationWhatsAppUrl({
   language,
