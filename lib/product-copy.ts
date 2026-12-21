@@ -7,6 +7,11 @@ type LocalizedProduct = Product & { catalogAlias?: string }
 type LocalizedProductCopy = Pick<LocalizedProduct, 'category' | 'tagline' | 'description' | 'catalogAlias'>
 type ProductTranslation = LocalizedProductCopy | ((name: string) => LocalizedProductCopy)
 
+const indonesianSearchNames: Readonly<Record<string, string | undefined>> = {
+  'bpc-157': 'BPC (BPC-157)',
+  glutathione: 'Gluta (Glutathione)',
+}
+
 export function catalogProductLabel(product: Product, language: Language) {
   const alias = getProductCopy(product, language).catalogAlias
   const name = catalogFamilyName(product)
@@ -36,11 +41,9 @@ export function getCatalogOverview(product: Product, region: Region) {
   const sizes = list.format(amounts)
   const fullName = product.labelContent ? product.name + ' ' + product.labelContent : catalogUnits(product.name)
   const item = sizes ? heading + ' ' + sizes : fullName.replace(catalogFamilyName(product), heading)
-  const titleItem = region.id === 'id' && product.slug === 'bpc-157'
-    ? item.replace(heading, 'BPC (BPC-157)')
-    : region.id === 'id' && localized.catalogAlias && product.slug !== 'cagrilintide'
-    ? item.replace(heading, localized.catalogAlias)
-    : item
+  const searchName = region.id === 'id' ? indonesianSearchNames[product.slug] : undefined
+  const titleName = searchName ?? (region.id === 'id' && product.slug !== 'cagrilintide' ? localized.catalogAlias : undefined)
+  const titleItem = titleName ? item.replace(heading, titleName) : item
   const titlePrefix = region.id === 'id' ? 'Jual ' : ''
   const keys = strengths.length ? strengths.map((s) => s.priceKey) : [product.slug]
   const formatNames = keys.flatMap((key) => getProductVariants(region.id, key)
@@ -66,6 +69,7 @@ export function getCatalogOverview(product: Product, region: Region) {
   return {
     heading,
     name: item,
+    searchName,
     title: `${titlePrefix}${titleItem.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
     description: [intro, packages, coaNote].filter(Boolean).join(' '),
     intro: [intro, research, packages, blendNote].filter(Boolean).join(' '),

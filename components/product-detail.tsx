@@ -62,8 +62,7 @@ export function ProductDetail({ product, readings = [] }: {
   const selectedName = catalogUnits(localized.name) + (product.labelContent ? ' ' + product.labelContent : '')
   const productHeading = localized.catalogAlias ? (strengths.length > 1 ? overview.heading : overview.name) : selectedName
   const verificationName = strength?.combination ? selectedName
-    : region.id === 'id' && product.slug === 'bpc-157' ? 'BPC (BPC-157)'
-    : localized.catalogAlias ?? catalogFamilyName(product)
+    : overview.searchName ?? localized.catalogAlias ?? catalogFamilyName(product)
   const sampleLabel = strength && !strength.combination ? `${strength.mg} mg` : selectedName
 
   // Urutan thumbnail: Cartridge Package, Pen Package, Basic Package, foto produk.
@@ -291,6 +290,13 @@ export function ProductDetail({ product, readings = [] }: {
                     <p className="mb-3 leading-relaxed">
                       Cocokkan laporan dengan varian yang dipilih: BPC-157 10 mg atau kombinasi BPC-157 + TB-500 10 mg.
                       Nama sampel, jumlah isi yang diuji, dan nomor lot pada COA harus dibaca bersama label kemasan.
+                      COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
+                    </p>
+                  )}
+                  {product.slug === 'glutathione' && (
+                    <p className="mb-3 leading-relaxed">
+                      Jika tersedia, minta COA Glutathione untuk lot pada kemasan. Cocokkan nama sampel,
+                      jumlah isi yang tercantum, dan nomor lot dengan label Glutathione 1500 mg.
                       COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
                     </p>
                   )}
