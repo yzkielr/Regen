@@ -61,7 +61,9 @@ export function ProductDetail({ product, readings = [] }: {
   const sample = variant === 'nasal' ? undefined : strength ? strength.catalogCoa : product.catalogCoa
   const selectedName = catalogUnits(localized.name) + (product.labelContent ? ' ' + product.labelContent : '')
   const productHeading = localized.catalogAlias ? (strengths.length > 1 ? overview.heading : overview.name) : selectedName
-  const verificationName = strength?.combination ? selectedName : localized.catalogAlias ?? catalogFamilyName(product)
+  const verificationName = strength?.combination ? selectedName
+    : region.id === 'id' && product.slug === 'bpc-157' ? 'BPC (BPC-157)'
+    : localized.catalogAlias ?? catalogFamilyName(product)
   const sampleLabel = strength && !strength.combination ? `${strength.mg} mg` : selectedName
 
   // Urutan thumbnail: Cartridge Package, Pen Package, Basic Package, foto produk.
@@ -283,6 +285,13 @@ export function ProductDetail({ product, readings = [] }: {
                       Jika ada laporan uji Cagrilintide (COA), cocokkan nama sampel, jumlah isi yang tercantum,
                       dan nomor lot pada laporan dengan label kemasan. COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja
                       belum cukup untuk memastikan keaslian setiap kemasan.
+                    </p>
+                  )}
+                  {product.slug === 'bpc-157' && (
+                    <p className="mb-3 leading-relaxed">
+                      Cocokkan laporan dengan varian yang dipilih: BPC-157 10 mg atau kombinasi BPC-157 + TB-500 10 mg.
+                      Nama sampel, jumlah isi yang diuji, dan nomor lot pada COA harus dibaca bersama label kemasan.
+                      COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
                     </p>
                   )}
                 </>

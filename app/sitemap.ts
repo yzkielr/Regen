@@ -9,6 +9,7 @@ import { EDITOR_PATH } from '@/lib/editorial-profile'
 const catalogUpdatedOn = '2026-12-08'
 const indonesiaCatalogUpdatedAt = '2026-12-10'
 const indonesiaCagriUpdatedAt = '2026-12-18'
+const indonesiaBpcUpdatedAt = '2026-12-21'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (path: string) => new URL(path, SITE_URL).href
@@ -28,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...products.map((product) => {
         const path = `/product/${product.slug}`
         const lastModified = region.id === 'id'
-          ? (product.slug === 'cagrilintide' ? indonesiaCagriUpdatedAt : indonesiaCatalogUpdatedAt)
+          ? ({ cagrilintide: indonesiaCagriUpdatedAt, 'bpc-157': indonesiaBpcUpdatedAt }[product.slug] ?? indonesiaCatalogUpdatedAt)
           : catalogUpdatedOn
         return { url: absolute(regionPath(region.id, path)), lastModified, alternates: { languages: languages(path) } }
       }),
