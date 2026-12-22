@@ -73,7 +73,9 @@ export function getCatalogOverview(product: Product, region: Region) {
     name: item,
     searchName,
     title: `${titlePrefix}${titleItem.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
-    description: [intro, packages, coaNote].filter(Boolean).join(' '),
+    description: region.id === 'id' && product.slug === 'mots-c'
+      ? `${intro} Lihat pilihan paket dan cara mengecek label, nomor lot, serta COA sesuai varian di Regen Indonesia.`
+      : [intro, packages, coaNote].filter(Boolean).join(' '),
     intro: [intro, research, packages, blendNote].filter(Boolean).join(' '),
   }
 }

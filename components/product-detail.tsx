@@ -307,6 +307,13 @@ export function ProductDetail({ product, readings = [] }: {
                       COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
                     </p>
                   )}
+                  {product.slug === 'mots-c' && (
+                    <p className="mb-3 leading-relaxed">
+                      Jika tersedia, minta COA untuk nomor lot pada kemasan {selectedName}. Cocokkan nama sampel, jumlah isi,
+                      dan nomor lot di laporan dengan label. Gunakan laporan yang sesuai dengan varian 10 mg, 30 mg, atau 40 mg yang dipilih.
+                      COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
+                    </p>
+                  )}
                   {product.slug === 'glutathione' && (
                     <p className="mb-3 leading-relaxed">
                       Jika tersedia, minta COA Glutathione untuk lot pada kemasan. Cocokkan nama sampel,
