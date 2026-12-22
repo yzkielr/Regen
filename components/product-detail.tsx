@@ -62,7 +62,7 @@ export function ProductDetail({ product, readings = [] }: {
   const selectedName = catalogUnits(localized.name) + (product.labelContent ? ' ' + product.labelContent : '')
   const productHeading = localized.catalogAlias ? (strengths.length > 1 ? overview.heading : overview.name) : selectedName
   const verificationName = strength?.combination ? selectedName
-    : overview.searchName ?? localized.catalogAlias ?? catalogFamilyName(product)
+    : overview.shortName ?? overview.searchName ?? localized.catalogAlias ?? catalogFamilyName(product)
   const sampleLabel = strength && !strength.combination ? `${strength.mg} mg` : selectedName
 
   // Urutan thumbnail: Cartridge Package, Pen Package, Basic Package, foto produk.

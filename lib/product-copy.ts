@@ -14,6 +14,11 @@ const indonesianSearchNames: Readonly<Record<string, string | undefined>> = {
   glutathione: 'Gluta (Glutathione)',
 }
 
+const indonesianShortNames: Readonly<Record<string, string | undefined>> = {
+  'ghk-cu': 'GHK',
+  'mots-c': 'MOTS',
+}
+
 export function catalogProductLabel(product: Product, language: Language) {
   const alias = getProductCopy(product, language).catalogAlias
   const name = catalogFamilyName(product)
@@ -44,6 +49,7 @@ export function getCatalogOverview(product: Product, region: Region) {
   const fullName = product.labelContent ? product.name + ' ' + product.labelContent : catalogUnits(product.name)
   const item = sizes ? heading + ' ' + sizes : fullName.replace(catalogFamilyName(product), heading)
   const searchName = region.id === 'id' ? indonesianSearchNames[product.slug] : undefined
+  const shortName = region.id === 'id' ? indonesianShortNames[product.slug] : undefined
   const titleName = searchName ?? (region.id === 'id' && product.slug !== 'cagrilintide' ? localized.catalogAlias : undefined)
   const titleItem = titleName ? item.replace(heading, titleName) : item
   const titlePrefix = region.id === 'id' ? 'Jual ' : ''
@@ -72,9 +78,10 @@ export function getCatalogOverview(product: Product, region: Region) {
     heading,
     name: item,
     searchName,
+    shortName,
     title: `${titlePrefix}${titleItem.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
-    description: region.id === 'id' && product.slug === 'mots-c'
-      ? `${intro} Lihat pilihan paket dan cara mengecek label, nomor lot, serta COA sesuai varian di Regen Indonesia.`
+    description: shortName
+      ? `${intro} Cari ${shortName} asli? Cek pilihan paket, label, nomor lot, serta COA sesuai varian di Regen Indonesia.`
       : [intro, packages, coaNote].filter(Boolean).join(' '),
     intro: [intro, research, packages, blendNote].filter(Boolean).join(' '),
   }
