@@ -10,6 +10,7 @@ type ProductTranslation = LocalizedProductCopy | ((name: string) => LocalizedPro
 const indonesianSearchNames: Readonly<Record<string, string | undefined>> = {
   'bpc-157': 'BPC (BPC-157)',
   'ghk-cu': 'GHK-Cu (Copper Peptide)',
+  'hgh-191-aa-36iu': 'HGH 191 AA (Human Growth Hormone)',
   glutathione: 'Gluta (Glutathione)',
 }
 

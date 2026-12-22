@@ -300,6 +300,13 @@ export function ProductDetail({ product, readings = [] }: {
                       konfirmasikan ketersediaan laporan sesuai lot ke Regen.
                     </p>
                   )}
+                  {product.slug === 'hgh-191-aa-36iu' && (
+                    <p className="mb-3 leading-relaxed">
+                      Jika tersedia, minta COA untuk lot HGH 191 AA 36 IU yang tercantum pada kemasan.
+                      Cocokkan nama sampel dan nomor lot pada laporan dengan label, lalu cek apakah isi dan satuannya juga tercantum.
+                      COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
+                    </p>
+                  )}
                   {product.slug === 'glutathione' && (
                     <p className="mb-3 leading-relaxed">
                       Jika tersedia, minta COA Glutathione untuk lot pada kemasan. Cocokkan nama sampel,

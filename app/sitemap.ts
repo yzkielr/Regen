@@ -12,6 +12,7 @@ const indonesiaProductUpdatedAt: Readonly<Record<string, string | undefined>> = 
   cagrilintide: '2026-12-18',
   'bpc-157': '2026-12-21',
   'ghk-cu': '2026-12-22',
+  'hgh-191-aa-36iu': '2026-12-22',
   glutathione: '2026-12-21',
 }
 
