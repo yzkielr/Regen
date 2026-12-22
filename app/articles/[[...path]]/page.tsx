@@ -138,11 +138,14 @@ export default async function ArticlesPage(props: Props) {
               article={article}
               related={related}
               datePublished={article.datePublished}
-              catalogLinks={catalogReadings.map((reading) => ({
+              catalogLinks={[...catalogReadings.map((reading) => ({
                 href: regionPath(region, `/product/${reading.product}`),
                 label: reading.label,
                 introduction: reading.introduction,
-              }))}
+              })), ...(lang === 'id' && catalogReadings.length > 0 ? [{
+                href: regionPath(region, '/catalog'),
+                label: 'Katalog peptide Regen',
+              }] : [])]}
             />
             <script
               type="application/ld+json"
