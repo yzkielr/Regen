@@ -293,6 +293,13 @@ export function ProductDetail({ product, readings = [] }: {
                       COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
                     </p>
                   )}
+                  {product.slug === 'ghk-cu' && (
+                    <p className="mb-3 leading-relaxed">
+                      Cocokkan nama sampel, jumlah isi, dan nomor lot pada COA dengan label varian GHK-Cu yang dipilih.
+                      Laporan untuk sampel 100 mg berlaku untuk sampel dan lot yang tercantum. Untuk varian 50 mg,
+                      konfirmasikan ketersediaan laporan sesuai lot ke Regen.
+                    </p>
+                  )}
                   {product.slug === 'glutathione' && (
                     <p className="mb-3 leading-relaxed">
                       Jika tersedia, minta COA Glutathione untuk lot pada kemasan. Cocokkan nama sampel,
