@@ -314,6 +314,13 @@ export function ProductDetail({ product, readings = [] }: {
                       COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum cukup untuk memastikan keaslian setiap kemasan.
                     </p>
                   )}
+                  {product.slug === 'cjc-1295-ipamorelin' && (
+                    <p className="mb-3 leading-relaxed">
+                      Jika tersedia, minta COA untuk kombinasi CJC-1295 (No DAC) 5 mg + Ipamorelin 5 mg sesuai nomor lot pada kemasan.
+                      Cocokkan kedua nama senyawa, jumlah masing-masing, dan nomor lot pada label dengan laporan.
+                      Laporan untuk salah satu senyawa saja belum memverifikasi kombinasi ini.
+                    </p>
+                  )}
                   {product.slug === 'klow80' && (
                     <p className="mb-3 leading-relaxed">
                       Cocokkan nama KLOW80, isi total 80 mg, dan nomor lot pada label dengan keterangan sampel di COA.

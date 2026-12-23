@@ -16,6 +16,7 @@ const indonesianSearchNames: Readonly<Record<string, string | undefined>> = {
 }
 
 const indonesianShortNames: Readonly<Record<string, string | undefined>> = {
+  'cjc-1295-ipamorelin': 'CJC',
   'ghk-cu': 'GHK',
   'mots-c': 'MOTS',
   klow80: 'KLOW',
