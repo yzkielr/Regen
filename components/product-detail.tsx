@@ -316,7 +316,9 @@ export function ProductDetail({ product, readings = [] }: {
                   )}
                   {product.slug === 'cjc-1295-ipamorelin' && (
                     <p className="mb-3 leading-relaxed">
-                      Jika tersedia, minta COA untuk kombinasi CJC-1295 (No DAC) 5 mg + Ipamorelin 5 mg sesuai nomor lot pada kemasan.
+                      <strong>Mencari Ipamorelin asli?</strong>{' '}
+                      Ipamorelin 5 mg pada produk ini dikombinasikan dengan CJC-1295 (No DAC) 5 mg.
+                      Jika tersedia, minta COA untuk campuran tersebut sesuai nomor lot pada kemasan.
                       Cocokkan kedua nama senyawa, jumlah masing-masing, dan nomor lot pada label dengan laporan.
                       Laporan untuk salah satu senyawa saja belum memverifikasi kombinasi ini.
                     </p>
