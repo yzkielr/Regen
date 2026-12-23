@@ -12,11 +12,13 @@ const indonesianSearchNames: Readonly<Record<string, string | undefined>> = {
   'ghk-cu': 'GHK-Cu (Copper Peptide)',
   'hgh-191-aa-36iu': 'HGH 191 AA (Human Growth Hormone)',
   glutathione: 'Gluta (Glutathione)',
+  klow80: 'KLOW (KLOW80)',
 }
 
 const indonesianShortNames: Readonly<Record<string, string | undefined>> = {
   'ghk-cu': 'GHK',
   'mots-c': 'MOTS',
+  klow80: 'KLOW',
 }
 
 export function catalogProductLabel(product: Product, language: Language) {

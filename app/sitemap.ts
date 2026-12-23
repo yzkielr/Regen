@@ -15,6 +15,7 @@ const indonesiaProductUpdatedAt: Readonly<Record<string, string | undefined>> = 
   'hgh-191-aa-36iu': '2026-12-22',
   'mots-c': '2026-12-22',
   glutathione: '2026-12-21',
+  klow80: '2026-12-23',
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
