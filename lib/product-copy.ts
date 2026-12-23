@@ -83,7 +83,9 @@ export function getCatalogOverview(product: Product, region: Region) {
     searchName,
     shortName,
     title: `${titlePrefix}${titleItem.replace(/^Regen /, '')} | Regen ${region.nativeName}`,
-    description: shortName
+    description: region.id === 'id' && product.slug === 'retatrutide'
+      ? `${intro} Bandingkan harga dan kemasan. Cek label, nomor lot, dan laporan uji (COA) yang tersedia.`
+      : shortName
       ? `${intro} Cari ${shortName} asli? Cek pilihan paket, label, nomor lot, serta COA sesuai varian di Regen Indonesia.`
       : [intro, packages, coaNote].filter(Boolean).join(' '),
     intro: [intro, research, packages, blendNote].filter(Boolean).join(' '),

@@ -11,7 +11,7 @@ import { RecommendedProducts } from '@/components/recommended-products'
 import { Faq } from '@/components/faq'
 import { getProduct, getProductStrengths } from '@/lib/products'
 import { catalogCopy, catalogUnits, getCatalogOverview, selectablePackage } from '@/lib/product-copy'
-import { getRegionalPriceAmount, getRegionalPriceStatus } from '@/lib/region-pricing'
+import { formatRegionPrice, getCatalogPriceVariant, getRegionalPriceAmount, getRegionalPriceStatus } from '@/lib/region-pricing'
 import { getRegion, regionPath } from '@/lib/regions'
 import { regionAlternates } from '@/lib/region-metadata'
 import { SITE_NAME, SITE_SHORT_NAME, SITE_URL } from '@/lib/site-seo'
@@ -38,6 +38,7 @@ export default async function RegionalProductPage({ params }: Props) {
   const region = getRegion(id)
   const product = getProduct(slug)
   if (!region || !product) notFound()
+  const isIndonesianReta = region.id === 'id' && product.slug === 'retatrutide'
   const url = SITE_URL + regionPath(region.id, `/product/${slug}`)
   const overview = getCatalogOverview(product, region)
   const format = selectablePackage(region, slug)
@@ -66,30 +67,41 @@ export default async function RegionalProductPage({ params }: Props) {
             product={product}
             readings={readings.map((reading) => ({ href: articlePath(region.language, reading.slug), title: reading.title }))}
           />
-          <Formats />
-          {region.id === 'id' && product.slug === 'retatrutide' ? (
-            <section id="kualitas" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-              <h2 className="font-display text-3xl font-bold text-primary">Cara mencocokkan label Reta dengan laporan uji</h2>
-              <ol className="mt-5 list-decimal space-y-3 pl-5 leading-relaxed">
+          {isIndonesianReta && (
+            <section id="kualitas" className="mx-auto max-w-4xl scroll-mt-24 px-4 py-12 sm:px-6" aria-labelledby="reta-catalog-heading">
+              <h2 id="reta-catalog-heading" className="font-display text-3xl font-bold text-primary">Varian, harga, dan COA Regen Reta</h2>
+              <p className="mt-3 leading-relaxed text-muted-foreground">Bandingkan varian Retatrutide untuk riset laboratorium. Harga mulai dari format termurah yang tercantum untuk tiap varian. Laporan uji (COA) berlaku untuk sampel dan lot yang tertulis di dokumen.</p>
+              <dl className="mt-5 divide-y divide-border border-y border-border">
+                {getProductStrengths(product).map(({ id, name, priceKey, catalogCoa }) => {
+                  const variant = getCatalogPriceVariant(region.id, priceKey)
+                  const startingPrice = getRegionalPriceStatus(region.id, priceKey, variant) === 'available'
+                    ? formatRegionPrice(region, priceKey, variant)
+                    : null
+                  return (
+                    <div key={id} className="grid gap-1.5 py-4 sm:grid-cols-[1fr_1fr_1.2fr] sm:gap-4">
+                      <dt className="font-medium">{catalogUnits(name)}</dt>
+                      <dd className="text-sm">
+                        {startingPrice ? <>Mulai {startingPrice}<span className="block text-muted-foreground">{catalogCopy.id.variants[variant].label}</span></> : 'Harga dikonfirmasi oleh Regen.'}
+                      </dd>
+                      <dd className="text-sm">{catalogCoa ? (
+                        <a href={catalogCoa.href} rel="nofollow" className="text-primary underline underline-offset-4">
+                          COA lot {catalogCoa.lot}{catalogCoa.laboratory && ` · ${catalogCoa.laboratory}`}
+                        </a>
+                      ) : <span className="text-muted-foreground">COA belum tercantum di katalog.</span>}</dd>
+                    </div>
+                  )
+                })}
+              </dl>
+              <h3 className="mt-8 text-xl font-semibold text-foreground">Cara cek Reta asli dari label dan laporan uji</h3>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed">
                 <li>Cari tulisan “Lot” atau “Batch” pada label kemasan, lalu catat kodenya persis seperti yang tercetak.</li>
                 <li>Pilih varian di katalog dan buka laporan ujinya. Cocokkan nama sampel, jumlah yang tertera pada label, dan nomor lot. Bedakan jumlah pada label dari jumlah yang diukur oleh laboratorium.</li>
                 <li>Jika kode berbeda atau laporan belum tercantum, minta dokumen untuk lot pada kemasan. Hasil pada COA berlaku untuk sampel yang diuji. Nomor lot yang cocok saja belum membuktikan keaslian setiap kemasan.</li>
               </ol>
-              <h3 className="mt-6 text-lg font-semibold text-foreground">Laporan yang tersedia per varian Reta</h3>
-              <dl className="mt-2 divide-y divide-border">
-                {getProductStrengths(product).map(({ id, name, catalogCoa }) => (
-                  <div key={id} className="grid gap-1 py-3 sm:grid-cols-2">
-                    <dt className="font-medium">{catalogUnits(name)}</dt>
-                    <dd>{catalogCoa ? (
-                      <a href={catalogCoa.href} rel="nofollow" className="text-primary underline underline-offset-4">
-                        Lot {catalogCoa.lot}{catalogCoa.laboratory && ` · ${catalogCoa.laboratory}`}
-                      </a>
-                    ) : 'Belum ada laporan untuk varian ini di katalog.'}</dd>
-                  </div>
-                ))}
-              </dl>
             </section>
-          ) : (
+          )}
+          <Formats />
+          {!isIndonesianReta && (
             <>
               <LabTesting />
               <Reviews />

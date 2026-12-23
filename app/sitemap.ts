@@ -17,6 +17,7 @@ const indonesiaProductUpdatedAt: Readonly<Record<string, string | undefined>> = 
   glutathione: '2026-12-21',
   klow80: '2026-12-23',
   'cjc-1295-ipamorelin': '2026-12-23',
+  retatrutide: '2026-12-23',
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {

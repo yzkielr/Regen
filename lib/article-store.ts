@@ -95,9 +95,11 @@ export async function publishedCatalogReadings(language: ArticleLanguage, filter
         items.map((p) => p.slug), items.map((p) => p.slug === 'klow80' ? 'klow' : catalogFamilyName(p).toLowerCase())],
     )
     return rows.map((row) => {
-      const brandedIntro = language === 'id' && row.original === comparisonSlug && row.product === 'retatrutide'
+      const indonesiaReta = language === 'id' && row.product === 'retatrutide'
+      const brandedIntro = indonesiaReta && row.original === comparisonSlug
+      const label = brandedIntro ? 'Regen Reta' : indonesiaReta ? 'Katalog Regen Reta (Retatrutide)' : catalogProductLabel(getProduct(row.product)!, language)
       return {
-        ...row, label: brandedIntro ? 'Regen Reta' : catalogProductLabel(getProduct(row.product)!, language),
+        ...row, label,
         introduction: brandedIntro ? 'Dalam katalog peptida riset Regen Longevity Lab untuk Indonesia, retatrutide tercantum dengan nama ' : undefined,
       }
     })
