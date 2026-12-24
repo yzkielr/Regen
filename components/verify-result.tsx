@@ -4,8 +4,9 @@ import { Logo } from '@/components/logo'
 import { VerifiedTick } from '@/components/verified-tick'
 import { Button } from '@/components/ui/button'
 import { TEST_POINTS, type ProductRecord } from '@/lib/verify-codes'
+import { CONSULTATION_WHATSAPP_NUMBER } from '@/lib/support-copy'
 
-const SUPPORT_WHATSAPP = 'https://wa.me/6282298889781'
+const SUPPORT_WHATSAPP = `https://wa.me/${CONSULTATION_WHATSAPP_NUMBER}`
 
 function Shell({
   children,
